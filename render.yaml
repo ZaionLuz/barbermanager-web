@@ -1,5 +1,5 @@
 # Configuração para o Render (render.com): New > Blueprint > escolha este repositório.
-# O banco fica no Neon (neon.tech); cole o endereço dele em DATABASE_URL quando o Render pedir.
+# Cria o site e o banco PostgreSQL e já liga um no outro.
 services:
   - type: web
     name: barbermanager
@@ -9,6 +9,14 @@ services:
     healthCheckPath: /
     envVars:
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: barbermanager-db
+          property: connectionString
       - key: APP_CHAVE_LEMBRAR
         generateValue: true
+
+databases:
+  - name: barbermanager-db
+    databaseName: barbermanager
+    plan: free
+    region: virginia

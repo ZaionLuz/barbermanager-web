@@ -45,19 +45,19 @@ mvn test
 
 ## Colocar no ar
 
-Receita usada: app no **Render** (render.com) e banco PostgreSQL no **Neon** (neon.tech), os dois no plano grátis.
+Tudo no **Render** (render.com): o site e o banco PostgreSQL.
 
-1. **Banco (Neon):** crie uma conta, crie um projeto (região São Paulo, se houver) e copie a
-   *connection string*, que começa com `postgresql://`.
-2. **App (Render):** crie uma conta entrando com o GitHub, clique em **New → Blueprint** e escolha
-   este repositório. O Render lê o `render.yaml` e pede o `DATABASE_URL`: cole o endereço do Neon.
+1. Crie uma conta no Render entrando com o GitHub.
+2. Clique em **New → Blueprint** e escolha este repositório. O Render lê o `render.yaml`,
+   cria o site e o banco e liga um no outro sozinho.
 3. Espere o primeiro deploy (alguns minutos). O site fica em `https://barbermanager-xxxx.onrender.com`.
 
-O app aceita o endereço do banco como o provedor entrega (`postgresql://usuario:senha@host/banco`) e cria as
-tabelas sozinho. A chave do "continuar conectado" (`APP_CHAVE_LEMBRAR`) é gerada pelo Render.
+As tabelas são criadas sozinhas e a chave do "continuar conectado" (`APP_CHAVE_LEMBRAR`) é gerada pelo Render.
 
-No plano grátis do Render o site "dorme" depois de 15 minutos sem visitas, e a primeira visita seguinte
-demora cerca de um minuto para abrir. Para uso diário numa barbearia, vale o plano pago mais barato.
+Cuidados com o plano grátis:
+- O site "dorme" depois de 15 minutos sem visitas, e a primeira visita seguinte demora cerca de um minuto.
+- O banco grátis do Render tem prazo de validade (veja o prazo atual no painel do Render). Antes de vencer,
+  mude o banco para um plano pago, senão os dados são apagados.
 
 Outra opção é qualquer serviço que rode o `Dockerfile`, com estas variáveis:
 
