@@ -9,6 +9,7 @@
             <h1 style="margin:0" th:text="${barbearia.nome}">Barbearia</h1>
             <span class="peq mut" th:text="'Agende seu horário · ' + ${@fmt.hora(barbearia.abertura)} + ' às ' + ${@fmt.hora(barbearia.fechamento)}"></span>
         </div>
+        <button th:replace="~{fragmentos/base :: botaoTema('tema-cab')}"></button>
     </div>
 
     <div class="aviso erro" th:if="${erroAgendar}" th:text="${erroAgendar}" role="alert"></div>

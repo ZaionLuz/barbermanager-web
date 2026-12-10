@@ -3,7 +3,7 @@
 <head th:replace="~{fragmentos/base :: head('Agendado!')}"></head>
 <body>
 <main class="publico">
-    <div class="cab-pub"><span class="poste"></span><h1 style="margin:0" th:text="${barbearia.nome}"></h1></div>
+    <div class="cab-pub"><span class="poste"></span><h1 style="margin:0" th:text="${barbearia.nome}"></h1><button th:replace="~{fragmentos/base :: botaoTema('tema-cab')}"></button></div>
     <section class="passo">
         <h2>Horário marcado!</h2>
         <p style="font-size:20px;margin:8px 0">
