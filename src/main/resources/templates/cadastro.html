@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Criar conta')}"></head>
+<body>
+<main class="entrada">
+    <a class="marca" th:href="@{/}" style="margin-bottom:20px"><span class="poste"></span>BarberManager</a>
+    <div class="card">
+        <h1>Criar sua barbearia</h1>
+        <p class="mut">Leva um minuto. Já começa com você como barbeiro e três serviços de exemplo, que dá para mudar depois.</p>
+        <div class="aviso erro" th:if="${erro}" th:text="${erro}" role="alert"></div>
+        <form th:action="@{/cadastro}" method="post">
+            <label for="barbearia">Nome da barbearia</label>
+            <input id="barbearia" name="barbearia" th:value="${barbearia}" required maxlength="100" autofocus>
+            <label for="nome">Seu nome</label>
+            <input id="nome" name="nome" th:value="${nome}" autocomplete="name" required maxlength="100">
+            <label for="email">E-mail</label>
+            <input id="email" name="email" type="email" th:value="${email}" autocomplete="email" required>
+            <label for="senha">Senha (mínimo 8 caracteres)</label>
+            <input id="senha" name="senha" type="password" autocomplete="new-password" minlength="8" required>
+            <div class="acoes"><button class="btn" type="submit">Criar conta</button></div>
+        </form>
+    </div>
+    <p class="mut">Já tem conta? <a th:href="@{/entrar}">Entrar</a>.</p>
+</main>
+</body>
+</html>

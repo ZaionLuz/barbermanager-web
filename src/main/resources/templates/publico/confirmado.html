@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Agendado!')}"></head>
+<body>
+<main class="publico">
+    <div class="cab-pub"><span class="poste"></span><h1 style="margin:0" th:text="${barbearia.nome}"></h1></div>
+    <section class="passo">
+        <h2>Horário marcado!</h2>
+        <p style="font-size:20px;margin:8px 0">
+            <b th:text="${@fmt.diaCurto(a.inicio.toLocalDate())} + ' às ' + ${@fmt.hora(a.inicio)}"></b>
+        </p>
+        <p class="mut" th:text="${a.servico.nome} + ' com ' + ${a.barbeiro.nome} + ' · ' + ${@fmt.moeda(a.valor)}"></p>
+        <p class="peq mut">Se precisar desmarcar, avise a barbearia<span th:if="${barbearia.telefone}">:
+            <a th:href="${@fmt.whatsapp(barbearia.telefone)}" target="_blank" rel="noopener" th:text="${@fmt.telefone(barbearia.telefone)}"></a></span>.</p>
+        <div class="acoes"><a class="btn sec" th:href="@{/b/{s}(s=${barbearia.slug})}">Marcar outro horário</a></div>
+    </section>
+</main>
+</body>
+</html>

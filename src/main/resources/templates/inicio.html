@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Agenda online para barbearias')}"></head>
+<body>
+<section class="hero">
+    <div class="wrap">
+        <div>
+            <a class="marca" th:href="@{/}" style="margin-bottom:24px"><span class="poste"></span>BarberManager</a>
+            <h1>Sua barbearia com agenda online, sem papel e sem conflito de horário</h1>
+            <p>Seus clientes marcam pelo celular num link só seu. Você acompanha a agenda do dia, os clientes e quanto faturou no mês.</p>
+            <div class="acoes">
+                <a class="btn" th:href="@{/cadastro}">Criar minha barbearia grátis</a>
+                <a class="btn sec" th:href="@{/entrar}">Já tenho conta</a>
+            </div>
+            <p class="peq mut" th:if="${param.saiu}">Você saiu da sua conta.</p>
+        </div>
+        <div class="celular" aria-hidden="true">
+            <div class="cab-pub"><span class="poste"></span><b>Barbearia do Zé</b></div>
+            <div class="passo"><h2><span class="n">1</span> Serviço</h2>
+                <div class="opcoes"><span class="opcao sel">Corte <b>R$ 35</b></span><span class="opcao">Corte + barba <b>R$ 55</b></span></div></div>
+            <div class="passo"><h2><span class="n">2</span> Horário</h2>
+                <div class="horas"><a>09:00</a><a class="sel">09:30</a><a>10:30</a><a>11:00</a></div></div>
+        </div>
+    </div>
+</section>
+<main class="wrap">
+    <div class="vantagens">
+        <div class="card"><h3>Link de agendamento</h3><p class="mut">O cliente escolhe serviço, barbeiro e horário. Só aparecem horários livres de verdade.</p></div>
+        <div class="card"><h3>Agenda do dia</h3><p class="mut">Veja quem vem, conclua ou cancele atendimentos e chame o cliente no WhatsApp com um toque.</p></div>
+        <div class="card"><h3>Faturamento</h3><p class="mut">Total do período, ticket médio e quanto cada barbeiro e cada serviço rendeu.</p></div>
+        <div class="card"><h3>Funciona no celular</h3><p class="mut">Nada para instalar. Abre no navegador do celular, do tablet ou do computador.</p></div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · BarberManager'">BarberManager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<header th:fragment="topo(ativo)" class="topo">
+    <div class="wrap">
+        <a class="marca" th:href="@{/painel}"><span class="poste"></span><span th:text="${eu.barbeariaNome}">Barbearia</span></a>
+        <nav class="nav">
+            <a th:href="@{/painel}" th:classappend="${ativo == 'agenda'} ? 'ativo'">Agenda</a>
+            <a th:href="@{/painel/clientes}" th:classappend="${ativo == 'clientes'} ? 'ativo'">Clientes</a>
+            <a th:href="@{/painel/barbeiros}" th:classappend="${ativo == 'barbeiros'} ? 'ativo'">Barbeiros</a>
+            <a th:href="@{/painel/servicos}" th:classappend="${ativo == 'servicos'} ? 'ativo'">Serviços</a>
+            <a th:href="@{/painel/relatorio}" th:classappend="${ativo == 'relatorio'} ? 'ativo'">Relatório</a>
+            <a th:href="@{/painel/barbearia}" th:classappend="${ativo == 'barbearia'} ? 'ativo'">Barbearia</a>
+            <form class="inline" th:action="@{/sair}" method="post"><button type="submit">Sair</button></form>
+        </nav>
+    </div>
+</header>
+
+<div th:fragment="avisos">
+    <div class="aviso ok" th:if="${ok}" th:text="${ok}" role="status"></div>
+    <div class="aviso erro" th:if="${erro}" th:text="${erro}" role="alert"></div>
+</div>
+
+</body>
+</html>

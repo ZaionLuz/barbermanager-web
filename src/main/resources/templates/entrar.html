@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Entrar')}"></head>
+<body>
+<main class="entrada">
+    <a class="marca" th:href="@{/}" style="margin-bottom:20px"><span class="poste"></span>BarberManager</a>
+    <div class="card">
+        <h1>Entrar</h1>
+        <div class="aviso erro" th:if="${param.erro}" role="alert">E-mail ou senha incorretos.</div>
+        <form th:action="@{/entrar}" method="post">
+            <label for="email">E-mail</label>
+            <input id="email" name="email" type="email" autocomplete="username" required autofocus>
+            <label for="senha">Senha</label>
+            <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+            <label class="check"><input type="checkbox" name="lembrar"> Continuar conectado neste aparelho</label>
+            <div class="acoes"><button class="btn" type="submit">Entrar</button></div>
+        </form>
+    </div>
+    <p class="mut">Ainda não tem conta? <a th:href="@{/cadastro}">Crie sua barbearia</a>.</p>
+</main>
+</body>
+</html>

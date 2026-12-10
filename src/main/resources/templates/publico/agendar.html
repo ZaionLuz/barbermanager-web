@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head(${barbearia.nome})}"></head>
+<body>
+<main class="publico">
+    <div class="cab-pub">
+        <span class="poste"></span>
+        <div>
+            <h1 style="margin:0" th:text="${barbearia.nome}">Barbearia</h1>
+            <span class="peq mut" th:text="'Agende seu horário · ' + ${@fmt.hora(barbearia.abertura)} + ' às ' + ${@fmt.hora(barbearia.fechamento)}"></span>
+        </div>
+    </div>
+
+    <div class="aviso erro" th:if="${erroAgendar}" th:text="${erroAgendar}" role="alert"></div>
+
+    <section class="passo">
+        <h2><span class="n">1</span> Serviço</h2>
+        <p class="mut" th:if="${servicos.isEmpty()}">Essa barbearia ainda não cadastrou serviços.</p>
+        <div class="opcoes">
+            <a class="opcao" th:each="s : ${servicos}" th:classappend="${servico != null and servico.id == s.id} ? 'sel'"
+               th:href="@{/b/{slug}(slug=${barbearia.slug},servico=${s.id},barbeiro=${barbeiro?.id})}">
+                <span><b th:text="${s.nome}"></b><br><span class="peq mut" th:text="${s.duracaoMinutos} + ' min'"></span></span>
+                <b th:text="${@fmt.moeda(s.preco)}"></b>
+            </a>
+        </div>
+    </section>
+
+    <section class="passo" th:if="${servico}">
+        <h2><span class="n">2</span> Barbeiro</h2>
+        <div class="opcoes">
+            <a class="opcao" th:each="b : ${barbeiros}" th:classappend="${barbeiro != null and barbeiro.id == b.id} ? 'sel'"
+               th:href="@{/b/{slug}(slug=${barbearia.slug},servico=${servico.id},barbeiro=${b.id})}">
+                <span><b th:text="${b.nome}"></b><br><span class="peq mut" th:text="${b.especialidade}"></span></span>
+            </a>
+        </div>
+    </section>
+
+    <section class="passo" th:if="${servico != null and barbeiro != null}">
+        <h2><span class="n">3</span> Dia e horário</h2>
+        <div class="chips">
+            <a class="chip" th:each="d : ${dias}" th:classappend="${d == dia} ? 'sel'"
+               th:href="@{/b/{slug}(slug=${barbearia.slug},servico=${servico.id},barbeiro=${barbeiro.id},dia=${d})}">
+                <span th:text="${#strings.substringBefore(@fmt.diaCurto(d), ',')}"></span><b th:text="${#temporals.format(d, 'dd/MM')}"></b>
+            </a>
+        </div>
+        <p class="mut" th:if="${horarios.isEmpty()}" style="margin-top:12px">Sem horários livres nesse dia. Tente outro dia.</p>
+        <div class="horas" style="margin-top:12px" th:unless="${horarios.isEmpty()}">
+            <a th:each="h : ${horarios}" th:classappend="${h == hora} ? 'sel'" th:text="${@fmt.hora(h)}"
+               th:href="@{/b/{slug}(slug=${barbearia.slug},servico=${servico.id},barbeiro=${barbeiro.id},dia=${dia},hora=${@fmt.hora(h)})}+'#confirmar'"></a>
+        </div>
+    </section>
+
+    <section class="passo" id="confirmar" th:if="${hora}">
+        <h2><span class="n">4</span> Seus dados</h2>
+        <p class="mut" th:text="${servico.nome} + ' com ' + ${barbeiro.nome} + ', ' + ${@fmt.diaCurto(dia)} + ' às ' + ${@fmt.hora(hora)} + ' · ' + ${@fmt.moeda(servico.preco)}"></p>
+        <form th:action="@{/b/{slug}(slug=${barbearia.slug})}" method="post">
+            <input type="hidden" name="servico" th:value="${servico.id}">
+            <input type="hidden" name="barbeiro" th:value="${barbeiro.id}">
+            <input type="hidden" name="dia" th:value="${dia}">
+            <input type="hidden" name="hora" th:value="${@fmt.hora(hora)}">
+            <label for="nome">Seu nome</label>
+            <input id="nome" name="nome" th:value="${nome}" autocomplete="name" required minlength="3" maxlength="100">
+            <label for="telefone">WhatsApp com DDD</label>
+            <input id="telefone" name="telefone" th:value="${telefone}" inputmode="tel" autocomplete="tel" required placeholder="(11) 98888-7777">
+            <div class="acoes"><button class="btn" type="submit" style="width:100%">Confirmar agendamento</button></div>
+        </form>
+    </section>
+
+    <p class="peq mut" style="text-align:center;margin-top:24px" th:if="${barbearia.telefone}">
+        Dúvidas? Fale com a barbearia:
+        <a th:href="${@fmt.whatsapp(barbearia.telefone)}" target="_blank" rel="noopener" th:text="${@fmt.telefone(barbearia.telefone)}"></a>
+    </p>
+</main>
+</body>
+</html>
