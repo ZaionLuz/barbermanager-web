@@ -13,6 +13,7 @@ public class BarberManagerApplication {
     public static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
 
     public static void main(String[] args) {
+        BancoPorUrl.aplicar(System.getenv("DATABASE_URL"));
         SpringApplication.run(BarberManagerApplication.class, args);
     }
 

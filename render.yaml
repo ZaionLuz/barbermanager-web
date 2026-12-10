@@ -1,0 +1,14 @@
+# Configuração para o Render (render.com): New > Blueprint > escolha este repositório.
+# O banco fica no Neon (neon.tech); cole o endereço dele em DATABASE_URL quando o Render pedir.
+services:
+  - type: web
+    name: barbermanager
+    runtime: docker
+    plan: free
+    region: virginia
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_CHAVE_LEMBRAR
+        generateValue: true

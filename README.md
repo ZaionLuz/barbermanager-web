@@ -45,17 +45,26 @@ mvn test
 
 ## Colocar no ar
 
-O jeito mais simples é usar um serviço que roda o `Dockerfile` deste repositório (Render, Railway, Fly.io)
-com um banco PostgreSQL ou MySQL. Configure estas variáveis de ambiente no serviço:
+Receita usada: app no **Render** (render.com) e banco PostgreSQL no **Neon** (neon.tech), os dois no plano grátis.
+
+1. **Banco (Neon):** crie uma conta, crie um projeto (região São Paulo, se houver) e copie a
+   *connection string*, que começa com `postgresql://`.
+2. **App (Render):** crie uma conta entrando com o GitHub, clique em **New → Blueprint** e escolha
+   este repositório. O Render lê o `render.yaml` e pede o `DATABASE_URL`: cole o endereço do Neon.
+3. Espere o primeiro deploy (alguns minutos). O site fica em `https://barbermanager-xxxx.onrender.com`.
+
+O app aceita o endereço do banco como o provedor entrega (`postgresql://usuario:senha@host/banco`) e cria as
+tabelas sozinho. A chave do "continuar conectado" (`APP_CHAVE_LEMBRAR`) é gerada pelo Render.
+
+No plano grátis do Render o site "dorme" depois de 15 minutos sem visitas, e a primeira visita seguinte
+demora cerca de um minuto para abrir. Para uso diário numa barbearia, vale o plano pago mais barato.
+
+Outra opção é qualquer serviço que rode o `Dockerfile`, com estas variáveis:
 
 | Variável | Exemplo |
 | --- | --- |
-| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://host:5432/barbermanager` |
-| `SPRING_DATASOURCE_USERNAME` | usuário do banco |
-| `SPRING_DATASOURCE_PASSWORD` | senha do banco |
-| `APP_CHAVE_LEMBRAR` | um texto longo e aleatório (usado no "continuar conectado") |
-
-A porta vem da variável `PORT`, que esses serviços já definem. As tabelas são criadas sozinhas na primeira vez.
+| `DATABASE_URL` | `postgresql://usuario:senha@host:5432/barbermanager` |
+| `APP_CHAVE_LEMBRAR` | um texto longo e aleatório |
 
 ## Organização do código
 
