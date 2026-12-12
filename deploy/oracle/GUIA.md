@@ -1,0 +1,59 @@
+# Colocar o BarberManager no ar (Oracle Cloud grátis + DuckDNS)
+
+Resultado: site em `https://SEUNOME.duckdns.org`, com HTTPS, no ar 24h, de graça.
+
+## 1. DuckDNS (endereço)
+1. Entre em https://www.duckdns.org com sua conta Google ou GitHub.
+2. Crie um subdomínio, por exemplo `barbermanager`.
+3. Guarde o **token** que aparece no topo da página. Ele é uma senha: não mande para ninguém.
+
+## 2. Oracle Cloud (servidor)
+1. Crie a conta em https://www.oracle.com/cloud/free/. Pede cartão só para verificar; o plano Always Free não cobra.
+2. Vá em **Compute → Instances → Create instance**.
+   - Image: **Ubuntu 24.04**.
+   - Shape: **VM.Standard.A1.Flex** (ARM, 1 OCPU e 6 GB já sobra) ou **VM.Standard.E2.1.Micro**. Os dois têm o selo "Always Free".
+   - Em SSH keys, baixe a chave privada (arquivo `.key`).
+3. Depois de criada, anote o **Public IP**.
+4. Libere as portas do site: na instância, clique na **Subnet → Security List padrão → Add Ingress Rules**:
+   - Source CIDR `0.0.0.0/0`, protocolo TCP, porta de destino `80`.
+   - Repita para a porta `443`.
+
+## 3. Mandar o projeto e instalar
+No seu PC, dentro da pasta do projeto:
+
+```bash
+scp -i caminho/da/chave.key -r . ubuntu@IP_DO_SERVIDOR:~/barbermanager-web
+```
+
+```bash
+ssh -i caminho/da/chave.key ubuntu@IP_DO_SERVIDOR
+```
+
+Já no servidor:
+
+```bash
+cd ~/barbermanager-web && sudo bash deploy/oracle/instalar.sh
+```
+
+O script pede o subdomínio e o token e faz o resto: banco PostgreSQL, site sempre ligado, HTTPS automático, DuckDNS atualizado a cada 5 minutos e backup diário do banco em `/var/backups/barbermanager`.
+
+No fim, abra `https://SEUNOME.duckdns.org`. O cadeado pode levar 1 minuto na primeira vez.
+
+## 4. Atualizar depois
+Mande os arquivos de novo com o mesmo `scp` e rode no servidor:
+
+```bash
+cd ~/barbermanager-web && sudo bash deploy/oracle/atualizar.sh
+```
+
+Ele faz um backup antes de atualizar.
+
+## Se algo der errado
+| Problema | Comando |
+|---|---|
+| Ver erro do site | `sudo journalctl -u barbermanager -n 50` |
+| Ver erro do HTTPS | `sudo journalctl -u caddy -n 50` |
+| Reiniciar o site | `sudo systemctl restart barbermanager` |
+| Restaurar backup | `sudo -u postgres pg_restore -c -d barbermanager /var/backups/barbermanager/ARQUIVO.dump` |
+
+Se o site não abre de fora mas funciona no servidor, quase sempre é a Security List do passo 2.4.
