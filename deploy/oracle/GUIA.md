@@ -70,3 +70,33 @@ um para `@` e outro para `*`. Depois rode no servidor:
 ```bash
 cd ~/barbermanager-web && sudo DOMINIO_PROPRIO=barbermanager.com.br bash deploy/oracle/instalar.sh
 ```
+
+## Cobrança pelo Mercado Pago
+Cada barbearia nova ganha 14 dias grátis. Depois disso o painel pede a assinatura mensal
+(a página de agendamento dos clientes continua no ar).
+
+1. Entre em https://www.mercadopago.com.br/developers/panel/app e crie uma aplicação
+   (tipo "Pagamentos online", produto "Assinaturas").
+2. Em **Credenciais de produção**, copie o **Access Token**.
+3. Em **Webhooks**, cadastre a URL `https://SEUNOME.duckdns.org/webhooks/mercadopago/`,
+   marque os eventos **Planos e assinaturas** e salve. Copie a **assinatura secreta**.
+4. No servidor, coloque as chaves no arquivo de configuração e reinicie o site:
+
+```bash
+sudo nano /etc/barbermanager.env
+```
+
+Acrescente estas linhas (com os seus valores) e salve:
+
+```
+MP_ACCESS_TOKEN=APP_USR-...
+MP_WEBHOOK_SECRET=...
+PLANO_VALOR=39.90
+```
+
+```bash
+sudo systemctl restart barbermanager
+```
+
+Para testar sem dinheiro de verdade, use primeiro as **credenciais de teste** e os usuários de teste
+do Mercado Pago; depois troque pelas de produção. Nunca mande essas chaves para ninguém nem coloque no GitHub.
