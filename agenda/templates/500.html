@@ -1,0 +1,13 @@
+{% extends "agenda/base.html" %}
+{% block titulo %}Algo deu errado{% endblock %}
+{% block corpo %}
+{% include "agenda/_tema.html" with classe="tema-flut" %}
+<main class="entrada">
+    <a class="marca" href="/" style="margin-bottom:20px"><span class="poste"></span>BarberManager</a>
+    <div class="card">
+        <h1>Algo deu errado</h1>
+        <p class="mut">Tente de novo em instantes.</p>
+        <div class="acoes"><a class="btn sec" href="/">Voltar ao início</a></div>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "agenda/base.html" %}
+{% block titulo %}Criar conta{% endblock %}
+{% block corpo %}
+{% include "agenda/_tema.html" with classe="tema-flut" %}
+<main class="entrada">
+    <a class="marca" href="{% url 'inicio' %}" style="margin-bottom:20px"><span class="poste"></span>BarberManager</a>
+    <div class="card">
+        <h1>Criar sua barbearia</h1>
+        <p class="mut">Leva um minuto. Já começa com você como barbeiro e três serviços de exemplo, que dá para mudar depois.</p>
+        {% if erro %}<div class="aviso erro" role="alert">{{ erro }}</div>{% endif %}
+        <form method="post">{% csrf_token %}
+            <label for="barbearia">Nome da barbearia</label>
+            <input id="barbearia" name="barbearia" value="{{ dados.barbearia }}" required maxlength="100" autofocus>
+            <label for="nome">Seu nome</label>
+            <input id="nome" name="nome" value="{{ dados.nome }}" autocomplete="name" required maxlength="100">
+            <label for="email">E-mail</label>
+            <input id="email" name="email" type="email" value="{{ dados.email }}" autocomplete="email" required>
+            <label for="senha">Senha (mínimo 8 caracteres)</label>
+            <input id="senha" name="senha" type="password" autocomplete="new-password" minlength="8" required>
+            <div class="acoes"><button class="btn" type="submit">Criar conta</button></div>
+        </form>
+    </div>
+    <p class="mut">Já tem conta? <a href="{% url 'entrar' %}">Entrar</a>.</p>
+</main>
+{% endblock %}

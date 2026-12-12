@@ -1,0 +1,13 @@
+{% extends "agenda/base.html" %}
+{% block titulo %}Página não encontrada{% endblock %}
+{% block corpo %}
+{% include "agenda/_tema.html" with classe="tema-flut" %}
+<main class="entrada">
+    <a class="marca" href="/" style="margin-bottom:20px"><span class="poste"></span>BarberManager</a>
+    <div class="card">
+        <h1>Página não encontrada</h1>
+        <p class="mut">Confira o endereço. Se foi um link de barbearia, peça o link certo para ela.</p>
+        <div class="acoes"><a class="btn sec" href="/">Voltar ao início</a></div>
+    </div>
+</main>
+{% endblock %}

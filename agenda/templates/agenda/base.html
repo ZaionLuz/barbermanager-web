@@ -1,0 +1,28 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}{% endblock %} · BarberManager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap">
+    <script>
+        /* Aplica o tema antes de desenhar a página: o salvo pelo usuário ou o do sistema. */
+        (function () {
+            var salvo = null;
+            try { salvo = localStorage.getItem('tema'); } catch (e) {}
+            var escuro = salvo ? salvo === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', escuro ? 'dark' : 'light');
+            window.alternarTema = function () {
+                var novo = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', novo);
+                try { localStorage.setItem('tema', novo); } catch (e) {}
+            };
+        })();
+    </script>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% block corpo %}{% endblock %}
+</body>
+</html>

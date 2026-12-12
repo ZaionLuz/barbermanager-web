@@ -1,0 +1,56 @@
+"""Página inicial, cadastro de barbearia, login e saída."""
+from django.contrib.auth import authenticate, login, logout
+from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
+
+from . import servicos
+from .validacao import RegraNegocio
+
+
+def inicio(request):
+    return render(request, "agenda/inicio.html")
+
+
+def cadastro(request):
+    if request.user.is_authenticated:
+        return redirect("painel")
+    ctx = {"dados": {}}
+    if request.method == "POST":
+        p = request.POST
+        ctx["dados"] = {k: p.get(k, "") for k in ("barbearia", "nome", "email")}
+        try:
+            _, usuario = servicos.cadastrar_barbearia(p.get("barbearia"), p.get("nome"), p.get("email"), p.get("senha"))
+        except RegraNegocio as e:
+            ctx["erro"] = str(e)
+        else:
+            login(request, usuario)
+            return redirect("/painel/?bemvindo=1")
+    return render(request, "agenda/cadastro.html", ctx)
+
+
+def entrar(request):
+    if request.user.is_authenticated:
+        return redirect("painel")
+    proximo = request.POST.get("next") or request.GET.get("next") or ""
+    ctx = {"next": proximo, "email": ""}
+    if request.method == "POST":
+        email = (request.POST.get("email") or "").strip().lower()
+        ctx["email"] = email
+        usuario = authenticate(request, username=email, password=request.POST.get("senha") or "")
+        if usuario is None or not hasattr(usuario, "perfil"):
+            ctx["erro"] = "E-mail ou senha incorretos."
+        else:
+            login(request, usuario)
+            if not request.POST.get("lembrar"):
+                request.session.set_expiry(0)
+            if proximo and url_has_allowed_host_and_scheme(proximo, {request.get_host()}, request.is_secure()):
+                return redirect(proximo)
+            return redirect("painel")
+    return render(request, "agenda/entrar.html", ctx)
+
+
+@require_POST
+def sair(request):
+    logout(request)
+    return redirect("inicio")
