@@ -8,6 +8,7 @@ Em produção, defina as variáveis de ambiente:
   ALLOWED_HOSTS  domínios do site, separados por vírgula (ex.: barbermanager.duckdns.org)
 """
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -87,6 +88,10 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+TESTANDO = len(sys.argv) > 1 and sys.argv[1] == "test"
+if TESTANDO:
+    # Nos testes os arquivos estáticos não passam pelo collectstatic.
+    STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
