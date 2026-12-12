@@ -30,7 +30,7 @@ if [[ -z "${DUCK_SUB:-}" || -z "${DUCK_TOKEN:-}" ]]; then
     read -rp "Token do DuckDNS (aparece no topo de duckdns.org depois de entrar): " DUCK_TOKEN
 fi
 DUCK_SUB="${DUCK_SUB%%.duckdns.org}"
-DOMINIO="$DUCK_SUB.duckdns.org"
+DOMINIO="${DOMINIO_PROPRIO:-$DUCK_SUB.duckdns.org}"  # domínio próprio: sudo DOMINIO_PROPRIO=meusite.com.br bash ...
 
 passo "Atualizando o DuckDNS para o IP deste servidor"
 RESPOSTA="$(curl -fsS "https://www.duckdns.org/update?domains=${DUCK_SUB}&token=${DUCK_TOKEN}&ip=")" || RESPOSTA="erro"
@@ -97,10 +97,13 @@ DATABASE_URL=postgresql://barbermanager:$SENHA_DB@localhost:5432/barbermanager
 SECRET_KEY=$SECRET
 DEBUG=0
 ALLOWED_HOSTS=$DOMINIO
+SITE_DOMINIO=$DOMINIO
 CONF
     umask 022
 else
     sed -i "s|^ALLOWED_HOSTS=.*|ALLOWED_HOSTS=$DOMINIO|" "$ENV_APP"
+    sed -i "/^SITE_DOMINIO=/d" "$ENV_APP"
+    echo "SITE_DOMINIO=$DOMINIO" >> "$ENV_APP"
 fi
 chown root:"$USUARIO" "$ENV_APP"
 chmod 640 "$ENV_APP"
@@ -141,8 +144,24 @@ systemctl restart barbermanager
 
 # ------------------------------------------------------------------ HTTPS
 passo "Configurando o HTTPS para $DOMINIO"
+# Cada barbearia tem o seu subdomínio (barbearia-do-ze.$DOMINIO). O certificado de cada um
+# é emitido na primeira visita, só se o site confirmar em /tls-ok/ que a barbearia existe.
 cat > /etc/caddy/Caddyfile <<CADDY
+{
+    on_demand_tls {
+        ask http://127.0.0.1:8000/tls-ok/
+    }
+}
+
 $DOMINIO {
+    encode gzip
+    reverse_proxy 127.0.0.1:8000
+}
+
+*.$DOMINIO {
+    tls {
+        on_demand
+    }
     encode gzip
     reverse_proxy 127.0.0.1:8000
 }
@@ -171,4 +190,5 @@ else
 fi
 echo
 echo -e "\033[1;36mPronto! Abra https://$DOMINIO\033[0m"
+echo "Cada barbearia cadastrada fica em https://NOME-DA-BARBEARIA.$DOMINIO"
 echo "Se o cadeado não aparecer, confira se as portas 80 e 443 estão liberadas na Security List da Oracle (veja o guia)."

@@ -57,3 +57,16 @@ Ele faz um backup antes de atualizar.
 | Restaurar backup | `sudo -u postgres pg_restore -c -d barbermanager /var/backups/barbermanager/ARQUIVO.dump` |
 
 Se o site não abre de fora mas funciona no servidor, quase sempre é a Security List do passo 2.4.
+
+## Subdomínio de cada barbearia
+Cada barbearia cadastrada ganha o próprio endereço, sem configurar nada:
+`https://barbearia-do-ze.SEUNOME.duckdns.org`. O DuckDNS já aponta esses subdomínios para o servidor,
+e o HTTPS de cada um é criado na primeira visita (a primeira abertura pode demorar uns segundos).
+O link certo aparece no painel, em **Barbearia**. O endereço antigo `/b/nome-da-barbearia/` continua funcionando.
+
+Com domínio próprio (ex.: `barbermanager.com.br`), crie no DNS dois registros **A** com o IP do servidor:
+um para `@` e outro para `*`. Depois rode no servidor:
+
+```bash
+cd ~/barbermanager-web && sudo DOMINIO_PROPRIO=barbermanager.com.br bash deploy/oracle/instalar.sh
+```

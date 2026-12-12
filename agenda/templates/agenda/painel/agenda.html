@@ -3,9 +3,8 @@
 {% block titulo %}Agenda{% endblock %}
 {% block conteudo %}
 {% if bemvindo %}
-<div class="aviso info">Conta criada! Mande para os seus clientes o link de agendamento:
-    <a href="/b/{{ request.user.perfil.barbearia.slug }}/">/b/{{ request.user.perfil.barbearia.slug }}/</a>
-    (o endereço completo está em <a href="{% url 'barbearia' %}">Barbearia</a>).</div>
+<div class="aviso info">Conta criada! O link de agendamento para mandar aos seus clientes está em
+    <a href="{% url 'barbearia' %}">Barbearia</a>.</div>
 {% endif %}
 
 <div class="diasnav">

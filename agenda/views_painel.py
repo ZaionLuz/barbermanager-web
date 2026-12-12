@@ -242,7 +242,8 @@ def barbearia_view(request, barbearia):
             barbearia, p.get("nome"), p.get("telefone"), _hora(p.get("abertura")), _hora(p.get("fechamento")),
             p.get("abre_domingo") == "on"))
         return redirect("barbearia")
-    link = request.build_absolute_uri(f"/b/{barbearia.slug}/")
+    from .subdominio import link_publico
+    link = link_publico(request, barbearia.slug)
     return render(request, "agenda/painel/barbearia.html", {"ativo": "barbearia", "barbearia": barbearia, "link": link})
 
 

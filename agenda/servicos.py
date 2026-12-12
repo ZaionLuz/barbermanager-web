@@ -41,8 +41,9 @@ def gerar_slug(nome):
     """'Barbearia do Zé' vira 'barbearia-do-ze'; se já existir, 'barbearia-do-ze-2' e assim por diante."""
     base = unicodedata.normalize("NFD", nome).encode("ascii", "ignore").decode().lower()
     base = re.sub(r"[^a-z0-9]+", "-", base).strip("-")[:50].strip("-") or "barbearia"
+    from .subdominio import RESERVADOS
     slug, i = base, 2
-    while Barbearia.objects.filter(slug=slug).exists():
+    while slug in RESERVADOS or Barbearia.objects.filter(slug=slug).exists():
         slug, i = f"{base}-{i}", i + 1
     return slug
 

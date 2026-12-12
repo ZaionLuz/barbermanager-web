@@ -6,6 +6,8 @@ Em produção, defina as variáveis de ambiente:
   SECRET_KEY     texto longo e secreto
   DEBUG          0
   ALLOWED_HOSTS  domínios do site, separados por vírgula (ex.: barbermanager.duckdns.org)
+  SITE_DOMINIO   domínio principal; cada barbearia ganha o seu subdomínio
+                 (ex.: barbermanager.duckdns.org -> barbearia-do-ze.barbermanager.duckdns.org)
 """
 import os
 import sys
@@ -23,7 +25,12 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]").split(",") if h.strip()]
 if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
     ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
-CSRF_TRUSTED_ORIGINS = ["https://" + h for h in ALLOWED_HOSTS if h not in ("localhost", "127.0.0.1", "[::1]")]
+SITE_DOMINIO = os.environ.get("SITE_DOMINIO", "").strip().lower().strip(".")
+if SITE_DOMINIO:
+    ALLOWED_HOSTS += [SITE_DOMINIO, "." + SITE_DOMINIO, "127.0.0.1", "localhost"]
+CSRF_TRUSTED_ORIGINS = ["https://" + h.lstrip(".") for h in ALLOWED_HOSTS if h not in ("localhost", "127.0.0.1", "[::1]")]
+if SITE_DOMINIO:
+    CSRF_TRUSTED_ORIGINS.append("https://*." + SITE_DOMINIO)
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -37,6 +44,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "agenda.subdominio.SubdominioMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",

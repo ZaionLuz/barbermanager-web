@@ -10,7 +10,7 @@
         <p class="mut">{{ a.servico.nome }} com {{ a.barbeiro.nome }} · {{ a.valor|moeda }}</p>
         <p class="peq mut">Se precisar desmarcar, avise a barbearia{% if barbearia.telefone %}:
             <a href="{{ barbearia.telefone|whatsapp }}" target="_blank" rel="noopener">{{ barbearia.telefone|telefone }}</a>{% endif %}.</p>
-        <div class="acoes"><a class="btn sec" href="{% url 'publico' barbearia.slug %}">Marcar outro horário</a></div>
+        <div class="acoes"><a class="btn sec" href="{{ request.path }}">Marcar outro horário</a></div>
     </section>
 </main>
 {% endblock %}
