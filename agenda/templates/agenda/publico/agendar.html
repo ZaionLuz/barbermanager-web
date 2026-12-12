@@ -1,0 +1,86 @@
+{% extends "agenda/base.html" %}
+{% load formatos %}
+{% block titulo %}{{ barbearia.nome }}{% endblock %}
+{% block corpo %}
+<main class="publico">
+    <div class="cab-pub">
+        <span class="poste"></span>
+        <div>
+            <h1 style="margin:0">{{ barbearia.nome }}</h1>
+            <span class="peq mut">Agende seu horário · {{ barbearia.abertura|time:"H:i" }} às {{ barbearia.fechamento|time:"H:i" }}</span>
+        </div>
+        {% include "agenda/_tema.html" with classe="tema-cab" %}
+    </div>
+
+    {% if erro %}<div class="aviso erro" role="alert">{{ erro }}</div>{% endif %}
+
+    <section class="passo">
+        <h2><span class="n">1</span> Serviço</h2>
+        {% if not servicos %}<p class="mut">Essa barbearia ainda não cadastrou serviços.</p>{% endif %}
+        <div class="opcoes">
+            {% for s in servicos %}
+            <a class="opcao {% if servico.pk == s.pk %}sel{% endif %}" href="?servico={{ s.pk }}{% if barbeiro %}&barbeiro={{ barbeiro.pk }}{% endif %}">
+                <span><b>{{ s.nome }}</b><br><span class="peq mut">{{ s.duracao_minutos }} min</span></span>
+                <b>{{ s.preco|moeda }}</b>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% if servico %}
+    <section class="passo">
+        <h2><span class="n">2</span> Barbeiro</h2>
+        <div class="opcoes">
+            {% for b in barbeiros %}
+            <a class="opcao {% if barbeiro.pk == b.pk %}sel{% endif %}" href="?servico={{ servico.pk }}&barbeiro={{ b.pk }}">
+                <span><b>{{ b.nome }}</b>{% if b.especialidade %}<br><span class="peq mut">{{ b.especialidade }}</span>{% endif %}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if servico and barbeiro %}
+    <section class="passo">
+        <h2><span class="n">3</span> Dia e horário</h2>
+        <div class="chips">
+            {% for d in dias %}
+            <a class="chip {% if d == dia %}sel{% endif %}" href="?servico={{ servico.pk }}&barbeiro={{ barbeiro.pk }}&dia={{ d|date:'Y-m-d' }}">
+                <span>{{ d|dia_semana }}</span><b>{{ d|date:"d/m" }}</b>
+            </a>
+            {% endfor %}
+        </div>
+        {% if not horarios %}<p class="mut" style="margin-top:12px">Sem horários livres nesse dia. Tente outro dia.</p>{% else %}
+        <div class="horas" style="margin-top:12px">
+            {% for h in horarios %}
+            <a class="{% if h == hora %}sel{% endif %}" href="?servico={{ servico.pk }}&barbeiro={{ barbeiro.pk }}&dia={{ dia|date:'Y-m-d' }}&hora={{ h|time:'H:i' }}#confirmar">{{ h|time:"H:i" }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    {% if hora %}
+    <section class="passo" id="confirmar">
+        <h2><span class="n">4</span> Seus dados</h2>
+        <p class="mut">{{ servico.nome }} com {{ barbeiro.nome }}, {{ dia|dia_curto }} às {{ hora|time:"H:i" }} · {{ servico.preco|moeda }}</p>
+        <form method="post">{% csrf_token %}
+            <input type="hidden" name="servico" value="{{ servico.pk }}">
+            <input type="hidden" name="barbeiro" value="{{ barbeiro.pk }}">
+            <input type="hidden" name="dia" value="{{ dia|date:'Y-m-d' }}">
+            <input type="hidden" name="hora" value="{{ hora|time:'H:i' }}">
+            <label for="nome">Seu nome</label>
+            <input id="nome" name="nome" value="{{ nome }}" autocomplete="name" required minlength="3" maxlength="100">
+            <label for="telefone">WhatsApp com DDD</label>
+            <input id="telefone" name="telefone" value="{{ telefone }}" inputmode="tel" autocomplete="tel" required placeholder="(11) 98888-7777">
+            <div class="acoes"><button class="btn" type="submit" style="width:100%">Confirmar agendamento</button></div>
+        </form>
+    </section>
+    {% endif %}
+
+    {% if barbearia.telefone %}
+    <p class="peq mut" style="text-align:center;margin-top:24px">Dúvidas? Fale com a barbearia:
+        <a href="{{ barbearia.telefone|whatsapp }}" target="_blank" rel="noopener">{{ barbearia.telefone|telefone }}</a></p>
+    {% endif %}
+</main>
+{% endblock %}

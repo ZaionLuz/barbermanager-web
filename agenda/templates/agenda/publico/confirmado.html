@@ -1,0 +1,16 @@
+{% extends "agenda/base.html" %}
+{% load formatos %}
+{% block titulo %}Agendado!{% endblock %}
+{% block corpo %}
+<main class="publico">
+    <div class="cab-pub"><span class="poste"></span><h1 style="margin:0">{{ barbearia.nome }}</h1>{% include "agenda/_tema.html" with classe="tema-cab" %}</div>
+    <section class="passo">
+        <h2>Horário marcado!</h2>
+        <p style="font-size:20px;margin:8px 0"><b>{{ a.inicio.date|dia_curto }} às {{ a.inicio|time:"H:i" }}</b></p>
+        <p class="mut">{{ a.servico.nome }} com {{ a.barbeiro.nome }} · {{ a.valor|moeda }}</p>
+        <p class="peq mut">Se precisar desmarcar, avise a barbearia{% if barbearia.telefone %}:
+            <a href="{{ barbearia.telefone|whatsapp }}" target="_blank" rel="noopener">{{ barbearia.telefone|telefone }}</a>{% endif %}.</p>
+        <div class="acoes"><a class="btn sec" href="{% url 'publico' barbearia.slug %}">Marcar outro horário</a></div>
+    </section>
+</main>
+{% endblock %}
