@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import subdominio, views_conta, views_painel as p, views_publico
+from . import subdominio, views_conta, views_painel as p, views_publico, views_webhook
 
 urlpatterns = [
     path("", views_conta.inicio, name="inicio"),
@@ -25,6 +25,10 @@ urlpatterns = [
     path("painel/servicos/<int:pk>/excluir/", p.excluir_servico, name="excluir_servico"),
     path("painel/barbearia/", p.barbearia_view, name="barbearia"),
     path("painel/relatorio/", p.relatorio, name="relatorio"),
+    path("painel/assinatura/", p.assinatura, name="assinatura"),
+    path("painel/assinatura/assinar/", p.assinar, name="assinar"),
+    path("painel/assinatura/cancelar/", p.cancelar_assinatura, name="cancelar_assinatura"),
+    path("webhooks/mercadopago/", views_webhook.mercadopago, name="webhook_mp"),
 
     path("tls-ok/", subdominio.tls_ok, name="tls_ok"),
     path("b/<slug:slug>/", views_publico.agendar, name="publico"),

@@ -1,7 +1,14 @@
-from datetime import time, timedelta
+from datetime import date, time, timedelta
 
 from django.conf import settings
 from django.db import models
+
+
+DIAS_TESTE = 14
+
+
+def fim_do_teste():
+    return date.today() + timedelta(days=DIAS_TESTE)
 
 
 class Barbearia(models.Model):
@@ -14,8 +21,23 @@ class Barbearia(models.Model):
     fechamento = models.TimeField(default=time(20, 0))
     abre_domingo = models.BooleanField(default=False)
 
+    # Assinatura (Mercado Pago)
+    teste_ate = models.DateField(default=fim_do_teste, help_text="Último dia do teste grátis")
+    pago_ate = models.DateField(null=True, blank=True, help_text="Último dia coberto por pagamento")
+    mp_assinatura_id = models.CharField(max_length=64, blank=True)
+    mp_status = models.CharField(max_length=20, blank=True, help_text="pending, authorized, paused ou cancelled")
+
     def __str__(self):
         return self.nome
+
+    def acesso_ate(self):
+        return max(self.teste_ate, self.pago_ate or self.teste_ate)
+
+    def ativa(self, hoje=None):
+        return (hoje or date.today()) <= self.acesso_ate()
+
+    def em_teste(self, hoje=None):
+        return (hoje or date.today()) <= self.teste_ate and self.mp_status != "authorized"
 
 
 class Perfil(models.Model):

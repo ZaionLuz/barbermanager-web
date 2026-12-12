@@ -6,6 +6,7 @@ Em produção, defina as variáveis de ambiente:
   SECRET_KEY     texto longo e secreto
   DEBUG          0
   ALLOWED_HOSTS  domínios do site, separados por vírgula (ex.: barbermanager.duckdns.org)
+  MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET, PLANO_VALOR  cobrança pelo Mercado Pago (veja agenda/cobranca.py)
   SITE_DOMINIO   domínio principal; cada barbearia ganha o seu subdomínio
                  (ex.: barbermanager.duckdns.org -> barbearia-do-ze.barbermanager.duckdns.org)
 """

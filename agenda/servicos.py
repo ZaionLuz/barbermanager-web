@@ -20,7 +20,7 @@ from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
 
 from . import validacao as v
-from .models import Agendamento, Barbearia, Barbeiro, Cliente, Perfil, Servico
+from .models import DIAS_TESTE, Agendamento, Barbearia, Barbeiro, Cliente, Perfil, Servico
 from .validacao import RegraNegocio
 
 PASSO_MINUTOS = 30          # intervalo entre os horários oferecidos no link público
@@ -58,7 +58,8 @@ def cadastrar_barbearia(nome_barbearia, seu_nome, email, senha):
         raise RegraNegocio("A senha precisa ter pelo menos 8 caracteres.")
     if User.objects.filter(username__iexact=mail).exists():
         raise RegraNegocio("Já existe uma conta com esse e-mail.")
-    barbearia = Barbearia.objects.create(nome=nome_b, slug=gerar_slug(nome_b))
+    barbearia = Barbearia.objects.create(nome=nome_b, slug=gerar_slug(nome_b),
+                                         teste_ate=agora().date() + timedelta(days=DIAS_TESTE))
     usuario = User.objects.create_user(username=mail, email=mail, password=senha, first_name=nome[:150])
     Perfil.objects.create(usuario=usuario, barbearia=barbearia)
     Barbeiro.objects.create(barbearia=barbearia, nome=nome)

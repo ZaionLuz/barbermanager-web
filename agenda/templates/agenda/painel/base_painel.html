@@ -10,6 +10,7 @@
             <a href="{% url 'servicos' %}" {% if ativo == 'servicos' %}class="ativo"{% endif %}>Serviços</a>
             <a href="{% url 'relatorio' %}" {% if ativo == 'relatorio' %}class="ativo"{% endif %}>Relatório</a>
             <a href="{% url 'barbearia' %}" {% if ativo == 'barbearia' %}class="ativo"{% endif %}>Barbearia</a>
+            <a href="{% url 'assinatura' %}" {% if ativo == 'assinatura' %}class="ativo"{% endif %}>Assinatura</a>
             <form class="inline" action="{% url 'sair' %}" method="post">{% csrf_token %}<button type="submit">Sair</button></form>
             {% include "agenda/_tema.html" %}
         </nav>
@@ -17,6 +18,9 @@
 </header>
 <main class="wrap">
     {% include "agenda/_avisos.html" %}
+    {% with b=request.user.perfil.barbearia %}{% if ativo != 'assinatura' and b.em_teste %}
+    <div class="aviso info">Teste grátis até {{ b.teste_ate|date:"d/m" }}. <a href="{% url 'assinatura' %}">Assinar agora</a></div>
+    {% endif %}{% endwith %}
     {% block conteudo %}{% endblock %}
 </main>
 {% endblock %}

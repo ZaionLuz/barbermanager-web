@@ -15,13 +15,22 @@ from .validacao import RegraNegocio
 Status = Agendamento.Status
 
 
-def painel_view(func):
-    """Exige login e entrega a barbearia do usuário logado como segundo argumento."""
-    @login_required
-    @wraps(func)
-    def interna(request, *args, **kwargs):
-        return func(request, request.user.perfil.barbearia, *args, **kwargs)
-    return interna
+def painel_view(func=None, *, livre=False):
+    """Exige login e entrega a barbearia do usuário logado como segundo argumento.
+
+    Com o teste grátis e o período pago vencidos, manda para a tela de assinatura
+    (menos nas telas marcadas com livre=True).
+    """
+    def decorador(f):
+        @login_required
+        @wraps(f)
+        def interna(request, *args, **kwargs):
+            barbearia = request.user.perfil.barbearia
+            if not livre and not barbearia.ativa(servicos.agora().date()):
+                return redirect("assinatura")
+            return f(request, barbearia, *args, **kwargs)
+        return interna
+    return decorador(func) if func else decorador
 
 
 def executar(request, sucesso, acao):
@@ -263,3 +272,42 @@ def relatorio(request, barbearia):
     except RegraNegocio as e:
         ctx["erro"] = str(e)
     return render(request, "agenda/painel/relatorio.html", ctx)
+
+
+# ---------------------------------------------------------------- assinatura
+
+@painel_view(livre=True)
+def assinatura(request, barbearia):
+    from . import cobranca
+    if request.GET.get("preapproval_id") or (request.GET.get("retorno") and barbearia.mp_assinatura_id):
+        executar(request, None, lambda: cobranca.sincronizar_assinatura(
+            request.GET.get("preapproval_id") or barbearia.mp_assinatura_id))
+        barbearia.refresh_from_db()
+    hoje = servicos.agora().date()
+    return render(request, "agenda/painel/assinatura.html", {
+        "ativo": "assinatura", "barbearia": barbearia, "hoje": hoje,
+        "ativa": barbearia.ativa(hoje), "em_teste": barbearia.em_teste(hoje),
+        "valor": cobranca.valor_plano(), "configurado": cobranca.configurado()})
+
+
+@require_POST
+@painel_view(livre=True)
+def assinar(request, barbearia):
+    from . import cobranca
+    retorno = request.build_absolute_uri("/painel/assinatura/?retorno=1")
+    retorno = "https://" + retorno.split("://", 1)[1]  # o Mercado Pago só aceita https
+    try:
+        link = cobranca.criar_assinatura(barbearia, request.user.email, retorno)
+    except RegraNegocio as e:
+        messages.error(request, str(e))
+        return redirect("assinatura")
+    return redirect(link)
+
+
+@require_POST
+@painel_view(livre=True)
+def cancelar_assinatura(request, barbearia):
+    from . import cobranca
+    executar(request, "Assinatura cancelada. Seu acesso continua até o fim do período pago.",
+             lambda: cobranca.cancelar_assinatura(barbearia))
+    return redirect("assinatura")

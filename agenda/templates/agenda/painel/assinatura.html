@@ -1,0 +1,45 @@
+{% extends "agenda/painel/base_painel.html" %}
+{% load formatos %}
+{% block titulo %}Assinatura{% endblock %}
+{% block conteudo %}
+<h1>Assinatura</h1>
+{% if not ativa %}
+<div class="aviso erro">Seu acesso venceu em {{ barbearia.acesso_ate|date:"d/m/Y" }}. Assine para voltar a usar o painel.
+    A página de agendamento dos seus clientes continua no ar.</div>
+{% endif %}
+<div class="grade lado">
+    <section class="card">
+        <h2>Plano mensal</h2>
+        <p style="font-size:2rem;margin:8px 0"><b>{{ valor|moeda }}</b> <span class="mut peq">por mês</span></p>
+        <p class="mut">Agenda, clientes, barbeiros ilimitados, relatório e página de agendamento com endereço próprio.
+            Pagamento por Pix ou cartão pelo Mercado Pago. Cancele quando quiser.</p>
+        {% if barbearia.mp_status == "authorized" %}
+            <div class="aviso ok">Assinatura ativa. Pago até {{ barbearia.pago_ate|date:"d/m/Y" }}.</div>
+            <form method="post" action="{% url 'cancelar_assinatura' %}"
+                  onsubmit="return confirm('Cancelar a assinatura? Você continua usando até o fim do período pago.')">
+                {% csrf_token %}<button class="btn sec" type="submit">Cancelar assinatura</button>
+            </form>
+        {% elif configurado %}
+            <form method="post" action="{% url 'assinar' %}">{% csrf_token %}
+                <button class="btn" type="submit">Assinar com Mercado Pago</button>
+            </form>
+        {% else %}
+            <div class="aviso info">O pagamento ainda não foi configurado neste servidor.</div>
+        {% endif %}
+    </section>
+    <section class="card">
+        <h2>Situação</h2>
+        {% if em_teste %}
+            <p>Teste grátis até <b>{{ barbearia.teste_ate|date:"d/m/Y" }}</b>.</p>
+        {% elif barbearia.mp_status == "cancelled" and ativa %}
+            <p>Assinatura cancelada. Acesso até <b>{{ barbearia.acesso_ate|date:"d/m/Y" }}</b>.</p>
+        {% elif barbearia.mp_status == "pending" %}
+            <p>Pagamento iniciado e ainda não confirmado. Assim que o Mercado Pago aprovar, o acesso é liberado sozinho.</p>
+        {% elif ativa %}
+            <p>Acesso liberado até <b>{{ barbearia.acesso_ate|date:"d/m/Y" }}</b>.</p>
+        {% else %}
+            <p>Sem assinatura ativa.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
