@@ -1,0 +1,32 @@
+{% extends "agenda/painel/base_painel.html" %}
+{% load formatos %}
+{% block titulo %}{{ cliente.nome }}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'clientes' %}">‹ Clientes</a></p>
+<h1>{{ cliente.nome }}</h1>
+<p class="mut"><a href="{{ cliente.telefone|whatsapp }}" target="_blank" rel="noopener">{{ cliente.telefone|telefone }}</a>{% if cliente.email %} · {{ cliente.email }}{% endif %}</p>
+<div class="numeros">
+    <div class="numero"><b>{{ concluidos }}</b><span>atendimentos</span></div>
+    <div class="numero"><b>{{ gasto|moeda }}</b><span>total gasto</span></div>
+    <div class="numero"><b>{% if ultimo %}{{ ultimo|date:"d/m/Y" }}{% else %}—{% endif %}</b><span>último atendimento</span></div>
+</div>
+<section class="card">
+    <h2>Histórico</h2>
+    {% if not agendamentos %}<div class="vazio">Esse cliente ainda não tem agendamentos.</div>{% else %}
+    <table class="empilha">
+        <thead><tr><th>Data</th><th>Serviço</th><th>Barbeiro</th><th>Situação</th><th class="num">Valor</th></tr></thead>
+        <tbody>
+        {% for a in agendamentos %}
+        <tr>
+            <td>{{ a.inicio|date:"d/m/Y H:i" }}</td>
+            <td>{{ a.servico.nome }}</td>
+            <td>{{ a.barbeiro.nome }}</td>
+            <td><span class="selo {{ a.status }}">{{ a.get_status_display }}</span></td>
+            <td class="num">{{ a.valor|moeda }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</section>
+{% endblock %}

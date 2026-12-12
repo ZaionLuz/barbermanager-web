@@ -1,0 +1,51 @@
+{% extends "agenda/painel/base_painel.html" %}
+{% load formatos %}
+{% block titulo %}Serviços{% endblock %}
+{% block conteudo %}
+<h1>Serviços</h1>
+<div class="grade lado">
+    <section class="card">
+        {% if not servicos %}<div class="vazio">Cadastre os serviços que a barbearia oferece.</div>{% else %}
+        <table class="empilha">
+            <thead><tr><th>Serviço</th><th class="num">Preço</th><th class="num">Duração</th><th>Situação</th><th></th></tr></thead>
+            <tbody>
+            {% for s in servicos %}
+            <tr>
+                <td>{{ s.nome }}</td>
+                <td class="num">{{ s.preco|moeda }}</td>
+                <td class="num">{{ s.duracao_minutos }} min</td>
+                <td><span class="selo {% if s.ativo %}CONCLUIDO{% else %}CANCELADO{% endif %}">{% if s.ativo %}Disponível{% else %}Desativado{% endif %}</span></td>
+                <td class="num">
+                    <a class="btn sec peq" href="?editar={{ s.pk }}">Editar</a>
+                    <form class="inline" action="{% url 'alternar_servico' s.pk %}" method="post">{% csrf_token %}
+                        <button class="btn sec peq" type="submit">{% if s.ativo %}Desativar{% else %}Ativar{% endif %}</button></form>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </section>
+    <section class="card">
+        <h2>{% if edicao %}Editar serviço{% else %}Novo serviço{% endif %}</h2>
+        <p class="peq mut">Mudar o preço não altera o valor de agendamentos já feitos.</p>
+        <form action="{% url 'salvar_servico' %}" method="post">{% csrf_token %}
+            <input type="hidden" name="id" value="{{ edicao.pk|default:'' }}">
+            <label for="nome">Nome</label><input id="nome" name="nome" value="{{ edicao.nome|default:'' }}" required maxlength="80">
+            <div class="linha">
+                <div><label for="preco">Preço (R$)</label><input id="preco" name="preco" inputmode="decimal" value="{{ edicao.preco|decimal_br }}" required placeholder="35,00"></div>
+                <div><label for="duracao">Duração (min)</label><input id="duracao" name="duracao" type="number" min="5" max="240" step="5" value="{{ edicao.duracao_minutos|default:'' }}" required></div>
+            </div>
+            <div class="acoes">
+                <button class="btn" type="submit">Salvar</button>
+                {% if edicao %}<a class="btn sec" href="{% url 'servicos' %}">Cancelar</a>{% endif %}
+            </div>
+        </form>
+        {% if edicao %}
+        <form action="{% url 'excluir_servico' edicao.pk %}" method="post" onsubmit="return confirm('Excluir este serviço? Se ele já foi usado, será só desativado.')" style="margin-top:12px">{% csrf_token %}
+            <button class="btn sec peq" type="submit">Excluir serviço</button>
+        </form>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "agenda/painel/base_painel.html" %}
+{% load formatos %}
+{% block titulo %}Relatório{% endblock %}
+{% block conteudo %}
+<h1>Relatório de faturamento</h1>
+<form method="get" class="card" style="margin-bottom:16px">
+    <div class="linha">
+        <div><label for="de">De</label><input id="de" name="de" type="date" value="{{ de|date:'Y-m-d' }}" required></div>
+        <div><label for="ate">Até</label><input id="ate" name="ate" type="date" value="{{ ate|date:'Y-m-d' }}" required></div>
+    </div>
+    <div class="acoes">
+        <button class="btn" type="submit">Gerar</button>
+        {% for nome, i, f in atalhos %}<a class="btn sec peq" href="?de={{ i|date:'Y-m-d' }}&ate={{ f|date:'Y-m-d' }}">{{ nome }}</a>{% endfor %}
+    </div>
+</form>
+{% if erro %}<div class="aviso erro">{{ erro }}</div>{% endif %}
+{% if r %}
+<div class="numeros">
+    <div class="numero"><b>{{ r.faturamento|moeda }}</b><span>faturamento (concluídos)</span></div>
+    <div class="numero"><b>{{ r.ticket_medio|moeda }}</b><span>ticket médio</span></div>
+    <div class="numero"><b>{{ r.concluidos }}</b><span>atendimentos concluídos</span></div>
+    <div class="numero"><b>{{ r.agendados }}</b><span>ainda agendados</span></div>
+    <div class="numero"><b>{{ r.cancelados }}</b><span>cancelados</span></div>
+    <div class="numero"><b>{{ r.online }}</b><span>marcados online</span></div>
+</div>
+<div class="grade" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">
+    <section class="card">
+        <h2>Por barbeiro</h2>
+        {% if not r.por_barbeiro %}<div class="vazio">Nenhum atendimento concluído no período.</div>{% else %}
+        <table><thead><tr><th>Barbeiro</th><th class="num">Atend.</th><th class="num">Total</th></tr></thead>
+            <tbody>{% for l in r.por_barbeiro %}<tr><td>{{ l.nome }}</td><td class="num">{{ l.atendimentos }}</td><td class="num">{{ l.total|moeda }}</td></tr>{% endfor %}</tbody></table>
+        {% endif %}
+    </section>
+    <section class="card">
+        <h2>Por serviço</h2>
+        {% if not r.por_servico %}<div class="vazio">Nenhum atendimento concluído no período.</div>{% else %}
+        <table><thead><tr><th>Serviço</th><th class="num">Atend.</th><th class="num">Total</th></tr></thead>
+            <tbody>{% for l in r.por_servico %}<tr><td>{{ l.nome }}</td><td class="num">{{ l.atendimentos }}</td><td class="num">{{ l.total|moeda }}</td></tr>{% endfor %}</tbody></table>
+        {% endif %}
+    </section>
+</div>
+{% endif %}
+{% endblock %}

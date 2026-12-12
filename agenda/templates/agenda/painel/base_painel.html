@@ -1,0 +1,22 @@
+{% extends "agenda/base.html" %}
+{% block corpo %}
+<header class="topo">
+    <div class="wrap">
+        <a class="marca" href="{% url 'painel' %}"><span class="poste"></span><span>{{ request.user.perfil.barbearia.nome }}</span></a>
+        <nav class="nav">
+            <a href="{% url 'painel' %}" {% if ativo == 'agenda' %}class="ativo"{% endif %}>Agenda</a>
+            <a href="{% url 'clientes' %}" {% if ativo == 'clientes' %}class="ativo"{% endif %}>Clientes</a>
+            <a href="{% url 'barbeiros' %}" {% if ativo == 'barbeiros' %}class="ativo"{% endif %}>Barbeiros</a>
+            <a href="{% url 'servicos' %}" {% if ativo == 'servicos' %}class="ativo"{% endif %}>Serviços</a>
+            <a href="{% url 'relatorio' %}" {% if ativo == 'relatorio' %}class="ativo"{% endif %}>Relatório</a>
+            <a href="{% url 'barbearia' %}" {% if ativo == 'barbearia' %}class="ativo"{% endif %}>Barbearia</a>
+            <form class="inline" action="{% url 'sair' %}" method="post">{% csrf_token %}<button type="submit">Sair</button></form>
+            {% include "agenda/_tema.html" %}
+        </nav>
+    </div>
+</header>
+<main class="wrap">
+    {% include "agenda/_avisos.html" %}
+    {% block conteudo %}{% endblock %}
+</main>
+{% endblock %}

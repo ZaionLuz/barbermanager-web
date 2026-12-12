@@ -1,0 +1,95 @@
+{% extends "agenda/painel/base_painel.html" %}
+{% load formatos %}
+{% block titulo %}Agenda{% endblock %}
+{% block conteudo %}
+{% if bemvindo %}
+<div class="aviso info">Conta criada! Mande para os seus clientes o link de agendamento:
+    <a href="/b/{{ request.user.perfil.barbearia.slug }}/">/b/{{ request.user.perfil.barbearia.slug }}/</a>
+    (o endereço completo está em <a href="{% url 'barbearia' %}">Barbearia</a>).</div>
+{% endif %}
+
+<div class="diasnav">
+    <h1 style="margin:0 12px 0 0">{% if dia == hoje %}Hoje{% else %}{{ dia|dia_curto }}{% endif %}</h1>
+    <a class="btn sec peq" href="?dia={{ anterior|date:'Y-m-d' }}" aria-label="Dia anterior">‹ Anterior</a>
+    {% if dia != hoje %}<a class="btn sec peq" href="{% url 'painel' %}">Hoje</a>{% endif %}
+    <a class="btn sec peq" href="?dia={{ proximo|date:'Y-m-d' }}" aria-label="Próximo dia">Próximo ›</a>
+    <form method="get" style="display:flex;gap:8px">
+        <input type="date" name="dia" value="{{ dia|date:'Y-m-d' }}" aria-label="Escolher dia" style="width:auto" onchange="this.form.submit()">
+    </form>
+</div>
+
+<div class="numeros">
+    <div class="numero"><b>{{ quantidade }}</b><span>atendimentos</span></div>
+    <div class="numero"><b>{{ previsto|moeda }}</b><span>previsto no dia</span></div>
+</div>
+
+<div class="grade lado">
+    <section class="card">
+        <h2>Agenda de {{ dia|date:"d/m/Y" }}</h2>
+        {% if not abre %}<p class="mut">A barbearia não abre nesse dia.</p>{% endif %}
+        {% if not agendamentos %}<div class="vazio">Nenhum agendamento nesse dia.</div>{% else %}
+        <ul class="agenda">
+            {% for a in agendamentos %}
+            <li {% if a.status == 'CANCELADO' %}class="cancelado"{% endif %}>
+                <div class="h"><span>{{ a.inicio|time:"H:i" }}</span><small>até {{ a.fim|time:"H:i" }}</small></div>
+                <div>
+                    <b>{{ a.cliente.nome }}</b>
+                    <span class="selo {{ a.status }}">{{ a.get_status_display }}</span>
+                    {% if a.online %}<span class="selo online">marcou online</span>{% endif %}
+                    <div class="peq mut">
+                        {{ a.servico.nome }} com {{ a.barbeiro.nome }} · {{ a.valor|moeda }} ·
+                        <a href="{{ a.cliente.telefone|whatsapp }}" target="_blank" rel="noopener">{{ a.cliente.telefone|telefone }}</a>
+                    </div>
+                    {% if a.observacao %}<div class="peq mut">{{ a.observacao }}</div>{% endif %}
+                </div>
+                <div class="acoes" style="margin:0">
+                    {% if a.status == 'AGENDADO' and a.inicio <= agora %}
+                    <form class="inline" action="{% url 'acao_agendamento' a.pk 'concluir' %}" method="post">{% csrf_token %}
+                        <input type="hidden" name="dia" value="{{ dia|date:'Y-m-d' }}"><button class="btn peq azul" type="submit">Concluir</button></form>
+                    {% endif %}
+                    {% if a.status == 'AGENDADO' %}
+                    <form class="inline" action="{% url 'acao_agendamento' a.pk 'cancelar' %}" method="post" onsubmit="return confirm('Cancelar este agendamento?')">{% csrf_token %}
+                        <input type="hidden" name="dia" value="{{ dia|date:'Y-m-d' }}"><button class="btn peq sec" type="submit">Cancelar</button></form>
+                    {% endif %}
+                    {% if a.status != 'CONCLUIDO' %}
+                    <form class="inline" action="{% url 'acao_agendamento' a.pk 'excluir' %}" method="post" onsubmit="return confirm('Excluir este agendamento de vez?')">{% csrf_token %}
+                        <input type="hidden" name="dia" value="{{ dia|date:'Y-m-d' }}"><button class="btn peq sec" type="submit">Excluir</button></form>
+                    {% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Novo agendamento</h2>
+        <form action="{% url 'novo_agendamento' %}" method="post">{% csrf_token %}
+            <label for="cliente">Cliente</label>
+            <select id="cliente" name="cliente">
+                <option value="">Cliente novo (preencha abaixo)</option>
+                {% for c in clientes %}<option value="{{ c.pk }}">{{ c.nome }} · {{ c.telefone|telefone }}</option>{% endfor %}
+            </select>
+            <div class="linha">
+                <div><label for="novo_nome">Nome do cliente novo</label><input id="novo_nome" name="novo_nome" maxlength="100"></div>
+                <div><label for="novo_telefone">Telefone com DDD</label><input id="novo_telefone" name="novo_telefone" inputmode="tel"></div>
+            </div>
+            <label for="barbeiro">Barbeiro</label>
+            <select id="barbeiro" name="barbeiro" required>
+                {% for b in barbeiros %}<option value="{{ b.pk }}">{{ b.nome }}</option>{% endfor %}
+            </select>
+            <label for="servico">Serviço</label>
+            <select id="servico" name="servico" required>
+                {% for s in servicos %}<option value="{{ s.pk }}">{{ s.nome }} · {{ s.preco|moeda }} · {{ s.duracao_minutos }} min</option>{% endfor %}
+            </select>
+            <div class="linha">
+                <div><label for="data">Data</label><input id="data" name="data" type="date" value="{{ dia|date:'Y-m-d' }}" required></div>
+                <div><label for="hora">Horário</label><input id="hora" name="hora" type="time" step="300" required></div>
+            </div>
+            <label for="observacao">Observação</label>
+            <input id="observacao" name="observacao" maxlength="255">
+            <div class="acoes"><button class="btn" type="submit">Agendar</button></div>
+        </form>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "agenda/painel/base_painel.html" %}
+{% load formatos %}
+{% block titulo %}Barbearia{% endblock %}
+{% block conteudo %}
+<h1>Barbearia</h1>
+<div class="grade lado">
+    <section class="card">
+        <h2>Dados e horário de funcionamento</h2>
+        <form method="post">{% csrf_token %}
+            <label for="nome">Nome</label><input id="nome" name="nome" value="{{ barbearia.nome }}" required maxlength="100">
+            <label for="telefone">Telefone / WhatsApp (opcional)</label>
+            <input id="telefone" name="telefone" inputmode="tel" value="{{ barbearia.telefone|telefone }}">
+            <div class="linha">
+                <div><label for="abertura">Abre às</label><input id="abertura" name="abertura" type="time" value="{{ barbearia.abertura|time:'H:i' }}" required></div>
+                <div><label for="fechamento">Fecha às</label><input id="fechamento" name="fechamento" type="time" value="{{ barbearia.fechamento|time:'H:i' }}" required></div>
+            </div>
+            <label class="check"><input type="checkbox" name="abre_domingo" {% if barbearia.abre_domingo %}checked{% endif %}> Abre aos domingos</label>
+            <p class="peq mut">De segunda a sábado a barbearia sempre abre nesse horário.</p>
+            <div class="acoes"><button class="btn" type="submit">Salvar</button></div>
+        </form>
+    </section>
+    <section class="card">
+        <h2>Link de agendamento</h2>
+        <p class="mut">Mande este link no WhatsApp ou coloque na bio do Instagram. Os clientes marcam sozinhos.</p>
+        <div class="link-pub">
+            <input id="link" readonly value="{{ link }}" aria-label="Link de agendamento">
+            <button class="btn sec" type="button" id="copiar">Copiar</button>
+        </div>
+        <div class="acoes"><a class="btn azul" href="{{ link }}" target="_blank">Abrir a página</a></div>
+        <script>
+            document.getElementById('copiar').addEventListener('click', async (e) => {
+                const campo = document.getElementById('link');
+                try { await navigator.clipboard.writeText(campo.value); e.target.textContent = 'Copiado!'; }
+                catch { campo.select(); }
+            });
+        </script>
+    </section>
+</div>
+{% endblock %}
