@@ -37,7 +37,7 @@ class Barbearia(models.Model):
         return (hoje or date.today()) <= self.acesso_ate()
 
     def em_teste(self, hoje=None):
-        return (hoje or date.today()) <= self.teste_ate and self.mp_status != "authorized"
+        return (hoje or date.today()) <= self.teste_ate and not self.pago_ate and self.mp_status != "authorized"
 
 
 class Perfil(models.Model):

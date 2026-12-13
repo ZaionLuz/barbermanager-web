@@ -39,7 +39,8 @@ main{padding-block:30px 48px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sombra)}
 .grade{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
 @media(min-width:900px){.grade.lado{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
-.numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.numeros{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px}
+@media (min-width:760px){.numeros{grid-template-columns:repeat(3,1fr)}.numeros:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,1fr)}}
 .numero{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--roxo);border-radius:var(--r);padding:14px 16px}.numero:nth-child(2n){border-left-color:var(--ciano)}
 .numero b{display:block;font-size:clamp(22px,3vw,28px);line-height:1.2;white-space:nowrap}.numero span{color:var(--mut);font-size:14px}
 label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
