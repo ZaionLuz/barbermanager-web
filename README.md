@@ -132,7 +132,8 @@ agenda/
 ├── subdominio.py       subdomínio por barbearia
 ├── cobranca.py         assinatura mensal pelo Mercado Pago
 ├── views_webhook.py    avisos do Mercado Pago
-├── management/         comando criar_demo
+├── views_gestao.py     painel do dono da plataforma (/gestao/)
+├── management/         comandos criar_demo e criar_admin
 ├── templates/          telas
 ├── static/css/app.css  visual e temas
 └── tests/              testes automatizados

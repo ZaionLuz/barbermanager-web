@@ -130,3 +130,17 @@ EMAIL_REMETENTE=BarberManager <seu-email-confirmado@gmail.com>
 
 Também funciona com o Gmail (`smtp.gmail.com`, porta 587, usando uma "senha de app" do Google).
 Sem configurar, o e-mail só aparece no log: `sudo journalctl -u barbermanager -n 50`.
+
+## Seu painel de gestão
+Um painel só seu, em `https://SEUNOME.duckdns.org/gestao/`, mostra todas as barbearias: quem está em teste,
+quem paga, quem venceu, a receita mensal prevista e o uso de cada uma. Também dá para liberar 30 dias grátis
+para uma barbearia (cortesia ou pagamento por fora).
+
+Crie o seu acesso uma vez no servidor, com um e-mail que **não** seja de nenhuma barbearia (o comando pede a senha):
+
+```bash
+cd /opt/barbermanager && sudo -u barbermanager bash -c 'set -a; . /etc/barbermanager.env; set +a; .venv/bin/python manage.py criar_admin --email seu-email@gmail.com'
+```
+
+Depois é só entrar pela tela de login normal: esse usuário vai direto para a gestão.
+Ninguém mais consegue abrir essa página.

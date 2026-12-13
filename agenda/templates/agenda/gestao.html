@@ -1,0 +1,70 @@
+{% extends "agenda/base.html" %}
+{% load formatos %}
+{% block titulo %}Gestão{% endblock %}
+{% block corpo %}
+<header class="topo">
+    <div class="wrap">
+        <a class="marca" href="{% url 'gestao' %}"><span class="poste"></span><span>BarberManager · Gestão</span></a>
+        <nav class="nav">
+            <form class="inline" action="{% url 'sair' %}" method="post">{% csrf_token %}<button type="submit">Sair</button></form>
+            {% include "agenda/_tema.html" %}
+        </nav>
+    </div>
+</header>
+<main class="wrap">
+    {% include "agenda/_avisos.html" %}
+    <h1>Barbearias</h1>
+    <div class="numeros">
+        <div class="numero"><b>{{ total }}</b><span>barbearias ({{ novas_30 }} novas em 30 dias)</span></div>
+        <div class="numero"><b>{{ contagem.pagante }}</b><span>pagantes</span></div>
+        <div class="numero"><b>{{ receita|moeda }}</b><span>receita mensal prevista</span></div>
+        <div class="numero"><b>{{ contagem.teste }}</b><span>em teste grátis</span></div>
+        <div class="numero"><b>{{ contagem.vencida }}</b><span>vencidas</span></div>
+        <div class="numero"><b>{{ contagem.cancelada }}</b><span>canceladas</span></div>
+    </div>
+
+    <section class="card">
+        <form method="get" class="link-pub" style="margin-bottom:10px">
+            <input name="busca" value="{{ busca }}" placeholder="Buscar por nome, endereço ou e-mail" aria-label="Buscar barbearia">
+            <input type="hidden" name="filtro" value="{{ filtro }}">
+            <button class="btn sec" type="submit">Buscar</button>
+        </form>
+        <div class="acoes" style="margin:0 0 12px">
+            {% for k, nome in filtros %}
+            <a class="btn {% if filtro == k %}{% else %}sec{% endif %} peq" href="?filtro={{ k }}{% if busca %}&busca={{ busca|urlencode }}{% endif %}">{{ nome }}</a>
+            {% endfor %}
+        </div>
+        {% if not linhas %}<div class="vazio">Nenhuma barbearia encontrada.</div>{% else %}
+        <table class="empilha">
+            <thead><tr><th>Barbearia</th><th>Situação</th><th class="esconde-cel">Dono</th>
+                <th class="num">Barbeiros</th><th class="num">Agend. 30 dias</th><th class="esconde-cel">Último agend.</th>
+                <th class="esconde-cel">Criada</th><th></th></tr></thead>
+            <tbody>
+            {% for b in linhas %}
+            <tr>
+                <td><b>{{ b.nome }}</b><br><a class="peq" href="/b/{{ b.slug }}/" target="_blank">/b/{{ b.slug }}/</a>
+                    {% if b.telefone %}<br><a class="peq" href="{{ b.telefone|whatsapp }}" target="_blank" rel="noopener">{{ b.telefone|telefone }}</a>{% endif %}</td>
+                <td><span class="selo sit-{{ b.sit }}">{{ b.sit|capfirst }}</span><br>
+                    <span class="peq mut">até {{ b.acesso_ate|date:"d/m/Y" }}</span></td>
+                <td class="esconde-cel">{% if b.dono %}{{ b.dono.usuario.first_name }}<br>
+                    <a class="peq" href="mailto:{{ b.dono.usuario.email }}">{{ b.dono.usuario.email }}</a>{% endif %}</td>
+                <td class="num">{{ b.n_barbeiros }}</td>
+                <td class="num">{{ b.n_30dias }}</td>
+                <td class="esconde-cel mut">{{ b.ultimo|date:"d/m/Y"|default:"—" }}</td>
+                <td class="esconde-cel mut">{{ b.criada_em|date:"d/m/Y" }}</td>
+                <td class="num">
+                    <form method="post" action="{% url 'gestao_estender' b.pk %}"
+                          onsubmit="return confirm('Liberar mais 30 dias de acesso grátis para {{ b.nome|escapejs }}?')">
+                        {% csrf_token %}<input type="hidden" name="dias" value="30">
+                        <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+                        <button class="btn sec peq" type="submit">+30 dias</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

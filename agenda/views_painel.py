@@ -25,6 +25,8 @@ def painel_view(func=None, *, livre=False):
         @login_required
         @wraps(f)
         def interna(request, *args, **kwargs):
+            if not hasattr(request.user, "perfil"):
+                return redirect("gestao")
             barbearia = request.user.perfil.barbearia
             if not livre and not barbearia.ativa(servicos.agora().date()):
                 return redirect("assinatura")

@@ -33,16 +33,21 @@ def cadastro(request):
     return render(request, "agenda/cadastro.html", ctx)
 
 
+def _destino(usuario):
+    """O dono da plataforma (sem barbearia) vai para a gestão; os barbeiros, para o painel."""
+    return "painel" if hasattr(usuario, "perfil") else "gestao"
+
+
 def entrar(request):
     if request.user.is_authenticated:
-        return redirect("painel")
+        return redirect(_destino(request.user))
     proximo = request.POST.get("next") or request.GET.get("next") or ""
     ctx = {"next": proximo, "email": ""}
     if request.method == "POST":
         email = (request.POST.get("email") or "").strip().lower()
         ctx["email"] = email
         usuario = authenticate(request, username=email, password=request.POST.get("senha") or "")
-        if usuario is None or not hasattr(usuario, "perfil"):
+        if usuario is None or not (hasattr(usuario, "perfil") or usuario.is_superuser):
             ctx["erro"] = "E-mail ou senha incorretos."
         else:
             login(request, usuario)
@@ -50,7 +55,7 @@ def entrar(request):
                 request.session.set_expiry(0)
             if proximo and url_has_allowed_host_and_scheme(proximo, {request.get_host()}, request.is_secure()):
                 return redirect(proximo)
-            return redirect("painel")
+            return redirect(_destino(usuario))
     return render(request, "agenda/entrar.html", ctx)
 
 

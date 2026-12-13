@@ -1,7 +1,7 @@
 from django.contrib.auth import views as auth
 from django.urls import path, reverse_lazy
 
-from . import subdominio, views_conta, views_painel as p, views_legal, views_publico, views_webhook
+from . import subdominio, views_conta, views_painel as p, views_gestao, views_legal, views_publico, views_webhook
 
 urlpatterns = [
     path("", views_conta.inicio, name="inicio"),
@@ -43,6 +43,8 @@ urlpatterns = [
     path("painel/assinatura/cancelar/", p.cancelar_assinatura, name="cancelar_assinatura"),
     path("webhooks/mercadopago/", views_webhook.mercadopago, name="webhook_mp"),
 
+    path("gestao/", views_gestao.inicio, name="gestao"),
+    path("gestao/<int:pk>/estender/", views_gestao.estender, name="gestao_estender"),
     path("tls-ok/", subdominio.tls_ok, name="tls_ok"),
     path("b/<slug:slug>/", views_publico.agendar, name="publico"),
 ]

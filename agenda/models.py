@@ -1,4 +1,4 @@
-from datetime import date, time, timedelta
+from datetime import date, datetime, time, timedelta
 
 from django.conf import settings
 from django.db import models
@@ -26,6 +26,7 @@ class Barbearia(models.Model):
     pago_ate = models.DateField(null=True, blank=True, help_text="Último dia coberto por pagamento")
     mp_assinatura_id = models.CharField(max_length=64, blank=True)
     termos_aceitos_em = models.DateTimeField(null=True, blank=True)
+    criada_em = models.DateTimeField(default=datetime.now)
     mp_status = models.CharField(max_length=20, blank=True, help_text="pending, authorized, paused ou cancelled")
 
     def __str__(self):
@@ -36,6 +37,17 @@ class Barbearia(models.Model):
 
     def ativa(self, hoje=None):
         return (hoje or date.today()) <= self.acesso_ate()
+
+    def situacao(self, hoje=None):
+        """Para o painel de gestão: teste, pagante, cancelada, liberada ou vencida."""
+        hoje = hoje or date.today()
+        if not self.ativa(hoje):
+            return "vencida"
+        if self.mp_status == "authorized":
+            return "pagante"
+        if self.mp_status == "cancelled":
+            return "cancelada"
+        return "teste" if self.em_teste(hoje) else "liberada"
 
     def em_teste(self, hoje=None):
         return (hoje or date.today()) <= self.teste_ate and not self.pago_ate and self.mp_status != "authorized"
