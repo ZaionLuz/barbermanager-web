@@ -1,4 +1,5 @@
-from django.urls import path
+from django.contrib.auth import views as auth
+from django.urls import path, reverse_lazy
 
 from . import subdominio, views_conta, views_painel as p, views_publico, views_webhook
 
@@ -7,6 +8,16 @@ urlpatterns = [
     path("cadastro/", views_conta.cadastro, name="cadastro"),
     path("entrar/", views_conta.entrar, name="entrar"),
     path("sair/", views_conta.sair, name="sair"),
+    path("senha/", auth.PasswordResetView.as_view(
+        template_name="agenda/senha/pedir.html", email_template_name="agenda/senha/email.txt",
+        subject_template_name="agenda/senha/assunto.txt", success_url=reverse_lazy("senha_enviado")),
+        name="senha_pedir"),
+    path("senha/enviado/", auth.PasswordResetDoneView.as_view(template_name="agenda/senha/enviado.html"),
+         name="senha_enviado"),
+    path("senha/nova/<uidb64>/<token>/", auth.PasswordResetConfirmView.as_view(
+        template_name="agenda/senha/nova.html", success_url=reverse_lazy("senha_pronto")), name="senha_nova"),
+    path("senha/pronto/", auth.PasswordResetCompleteView.as_view(template_name="agenda/senha/pronto.html"),
+         name="senha_pronto"),
 
     path("painel/", p.painel, name="painel"),
     path("painel/agendamentos/", p.novo_agendamento, name="novo_agendamento"),

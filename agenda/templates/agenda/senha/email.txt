@@ -1,0 +1,11 @@
+{% autoescape off %}Olá{% if user.first_name %}, {{ user.first_name }}{% endif %}!
+
+Recebemos um pedido para criar uma senha nova na sua conta do BarberManager.
+Para continuar, abra o link abaixo (ele vale por 1 dia e só funciona uma vez):
+
+{{ protocol }}://{{ domain }}{% url 'senha_nova' uidb64=uid token=token %}
+
+Se não foi você que pediu, pode ignorar este e-mail. Sua senha continua a mesma.
+
+BarberManager
+{% endautoescape %}

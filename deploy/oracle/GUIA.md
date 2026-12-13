@@ -110,3 +110,22 @@ cd /opt/barbermanager && sudo -u barbermanager bash -c 'set -a; . /etc/barberman
 
 Ela fica em `https://barbearia-do-ze.SEUNOME.duckdns.org` e o painel abre com o e-mail e a senha acima.
 Rodar de novo apaga a demo e cria outra com as datas atualizadas (bom fazer antes de cada apresentação).
+
+## E-mail (recuperar senha)
+O link "Esqueci minha senha" manda um e-mail com um link que vale 1 dia. Para o e-mail sair de verdade,
+configure um SMTP. O jeito mais fácil e grátis é o **Brevo** (300 e-mails por dia):
+
+1. Crie a conta em https://www.brevo.com e confirme o e-mail remetente.
+2. Em **SMTP & API → SMTP**, gere uma chave SMTP.
+3. Acrescente no `/etc/barbermanager.env` e reinicie o site (`sudo systemctl restart barbermanager`):
+
+```
+EMAIL_HOST=smtp-relay.brevo.com
+EMAIL_PORT=587
+EMAIL_HOST_USER=seu-login-smtp@smtp-brevo.com
+EMAIL_HOST_PASSWORD=chave-smtp
+EMAIL_REMETENTE=BarberManager <seu-email-confirmado@gmail.com>
+```
+
+Também funciona com o Gmail (`smtp.gmail.com`, porta 587, usando uma "senha de app" do Google).
+Sem configurar, o e-mail só aparece no log: `sudo journalctl -u barbermanager -n 50`.

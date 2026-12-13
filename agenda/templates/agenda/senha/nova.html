@@ -1,0 +1,26 @@
+{% extends "agenda/base.html" %}
+{% block titulo %}Recuperar senha{% endblock %}
+{% block corpo %}
+{% include "agenda/_tema.html" with classe="tema-flut" %}
+<main class="entrada">
+    <a class="marca" href="{% url 'inicio' %}" style="margin-bottom:20px"><span class="poste"></span>BarberManager</a>
+    <div class="card">
+        {% if validlink %}
+        <h1>Criar senha nova</h1>
+        <form method="post">{% csrf_token %}
+            {% for campo in form %}{% for e in campo.errors %}<div class="aviso erro" role="alert">{{ e }}</div>{% endfor %}{% endfor %}
+            <label for="id_new_password1">Senha nova</label>
+            <input id="id_new_password1" name="new_password1" type="password" autocomplete="new-password" required autofocus>
+            <label for="id_new_password2">Repita a senha nova</label>
+            <input id="id_new_password2" name="new_password2" type="password" autocomplete="new-password" required>
+            <div class="acoes"><button class="btn" type="submit">Salvar senha</button></div>
+        </form>
+        {% else %}
+        <h1>Link vencido</h1>
+        <div class="aviso erro">Esse link já foi usado ou passou do prazo.</div>
+        <div class="acoes"><a class="btn" href="{% url 'senha_pedir' %}">Pedir outro link</a></div>
+        {% endif %}
+    </div>
+    <p class="mut"><a href="{% url 'entrar' %}">Voltar para o login</a></p>
+</main>
+{% endblock %}

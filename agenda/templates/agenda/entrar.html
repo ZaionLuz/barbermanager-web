@@ -14,7 +14,8 @@
             <label for="senha">Senha</label>
             <input id="senha" name="senha" type="password" autocomplete="current-password" required>
             <label class="check"><input type="checkbox" name="lembrar" checked> Continuar conectado neste aparelho</label>
-            <div class="acoes"><button class="btn" type="submit">Entrar</button></div>
+            <div class="acoes"><button class="btn" type="submit">Entrar</button>
+                <a class="peq" href="{% url 'senha_pedir' %}">Esqueci minha senha</a></div>
         </form>
     </div>
     <p class="mut">Ainda não tem conta? <a href="{% url 'cadastro' %}">Crie sua barbearia</a>.</p>

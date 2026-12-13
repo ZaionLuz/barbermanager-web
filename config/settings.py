@@ -7,6 +7,7 @@ Em produção, defina as variáveis de ambiente:
   DEBUG          0
   ALLOWED_HOSTS  domínios do site, separados por vírgula (ex.: barbermanager.duckdns.org)
   MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET, PLANO_VALOR  cobrança pelo Mercado Pago (veja agenda/cobranca.py)
+  EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_REMETENTE  envio de e-mail (SMTP)
   SITE_DOMINIO   domínio principal; cada barbearia ganha o seu subdomínio
                  (ex.: barbermanager.duckdns.org -> barbearia-do-ze.barbermanager.duckdns.org)
 """
@@ -103,6 +104,21 @@ if TESTANDO:
     STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# E-mail (recuperação de senha). Sem EMAIL_HOST, o e-mail só aparece no log do servidor.
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+if EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+    EMAIL_USE_TLS = EMAIL_PORT == 587
+    EMAIL_USE_SSL = EMAIL_PORT == 465
+    EMAIL_TIMEOUT = 15
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_REMETENTE", "BarberManager <" + (EMAIL_HOST_USER if EMAIL_HOST else "nao-responda@localhost") + ">")
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
 
 LOGIN_URL = "entrar"
 LOGIN_REDIRECT_URL = "painel"

@@ -1,0 +1,13 @@
+{% extends "agenda/base.html" %}
+{% block titulo %}Recuperar senha{% endblock %}
+{% block corpo %}
+{% include "agenda/_tema.html" with classe="tema-flut" %}
+<main class="entrada">
+    <a class="marca" href="{% url 'inicio' %}" style="margin-bottom:20px"><span class="poste"></span>BarberManager</a>
+    <div class="card">
+        <h1>Senha alterada</h1>
+        <p>Pronto! Já pode entrar com a senha nova.</p>
+        <div class="acoes"><a class="btn" href="{% url 'entrar' %}">Entrar</a></div>
+    </div>
+</main>
+{% endblock %}
