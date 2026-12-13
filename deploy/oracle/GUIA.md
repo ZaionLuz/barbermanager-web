@@ -92,6 +92,7 @@ Acrescente estas linhas (com os seus valores) e salve:
 MP_ACCESS_TOKEN=APP_USR-...
 MP_WEBHOOK_SECRET=...
 PLANO_VALOR=39.90
+CONTATO_EMAIL=seu-email-de-contato@gmail.com
 ```
 
 ```bash

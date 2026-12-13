@@ -18,9 +18,13 @@ def cadastro(request):
     ctx = {"dados": {}}
     if request.method == "POST":
         p = request.POST
-        ctx["dados"] = {k: p.get(k, "") for k in ("barbearia", "nome", "email")}
+        ctx["dados"] = {k: p.get(k, "") for k in ("barbearia", "nome", "email", "aceito")}
         try:
-            _, usuario = servicos.cadastrar_barbearia(p.get("barbearia"), p.get("nome"), p.get("email"), p.get("senha"))
+            if not p.get("aceito"):
+                raise RegraNegocio("Para criar a conta, aceite os termos de uso e a política de privacidade.")
+            barbearia, usuario = servicos.cadastrar_barbearia(p.get("barbearia"), p.get("nome"), p.get("email"), p.get("senha"))
+            barbearia.termos_aceitos_em = servicos.agora()
+            barbearia.save(update_fields=["termos_aceitos_em"])
         except RegraNegocio as e:
             ctx["erro"] = str(e)
         else:

@@ -21,14 +21,14 @@ class TelasTest(TestCase):
         self.assertEqual(self.client.get("/b/nao-existe/").status_code, 404)
 
     def test_login(self):
-        self.client.post("/cadastro/", {"barbearia": "Barbearia Um", "nome": "Dono Um", "email": "um@teste.com", "senha": "senha1234"})
+        self.client.post("/cadastro/", {"barbearia": "Barbearia Um", "nome": "Dono Um", "email": "um@teste.com", "senha": "senha1234", "aceito": "on"})
         self.client.post("/sair/")
         self.assertContains(self.client.post("/entrar/", {"email": "um@teste.com", "senha": "errada"}), "E-mail ou senha incorretos")
-        self.assertRedirects(self.client.post("/entrar/", {"email": "UM@teste.com", "senha": "senha1234"}), "/painel/")
+        self.assertRedirects(self.client.post("/entrar/", {"email": "UM@teste.com", "senha": "senha1234", "aceito": "on"}), "/painel/")
 
     def test_fluxo_completo(self):
         r = self.client.post("/cadastro/", {"barbearia": "Barbearia Fluxo", "nome": "Dono Fluxo",
-                                            "email": "fluxo@teste.com", "senha": "senha1234"})
+                                            "email": "fluxo@teste.com", "senha": "senha1234", "aceito": "on"})
         self.assertRedirects(r, "/painel/?bemvindo=1")
         for tela in ["/painel/", "/painel/?dia=2030-01-08", "/painel/clientes/", "/painel/barbeiros/",
                      "/painel/servicos/", "/painel/barbearia/", "/painel/relatorio/"]:
@@ -52,11 +52,11 @@ class TelasTest(TestCase):
                             "já tem um atendimento nesse horário")
 
     def test_uma_barbearia_nao_mexe_na_outra(self):
-        self.client.post("/cadastro/", {"barbearia": "Loja A", "nome": "Dono A", "email": "a@teste.com", "senha": "senha1234"})
+        self.client.post("/cadastro/", {"barbearia": "Loja A", "nome": "Dono A", "email": "a@teste.com", "senha": "senha1234", "aceito": "on"})
         from agenda.models import Barbearia
         servico_a = Barbearia.objects.get(slug="loja-a").servicos.first().pk
         outro = self.client_class()
-        outro.post("/cadastro/", {"barbearia": "Loja B", "nome": "Dono B", "email": "b@teste.com", "senha": "senha1234"})
+        outro.post("/cadastro/", {"barbearia": "Loja B", "nome": "Dono B", "email": "b@teste.com", "senha": "senha1234", "aceito": "on"})
         r = outro.post(f"/painel/servicos/{servico_a}/excluir/", follow=True)
         self.assertContains(r, "Serviço não encontrado")
         self.assertTrue(Barbearia.objects.get(slug="loja-a").servicos.filter(pk=servico_a).exists())

@@ -41,7 +41,18 @@ def _agendar(request):
     return agendar(request, request.barbearia_slug)
 
 
-urlpatterns_subdominio = [path("", _agendar, name="publico_sub")]
+def _legal(nome):
+    def view(request):
+        from . import views_legal
+        return getattr(views_legal, nome)(request)
+    return view
+
+
+urlpatterns_subdominio = [
+    path("", _agendar, name="publico_sub"),
+    path("termos/", _legal("termos")),
+    path("privacidade/", _legal("privacidade")),
+]
 
 
 class SubdominioMiddleware:

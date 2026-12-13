@@ -25,6 +25,7 @@ class Barbearia(models.Model):
     teste_ate = models.DateField(default=fim_do_teste, help_text="Último dia do teste grátis")
     pago_ate = models.DateField(null=True, blank=True, help_text="Último dia coberto por pagamento")
     mp_assinatura_id = models.CharField(max_length=64, blank=True)
+    termos_aceitos_em = models.DateTimeField(null=True, blank=True)
     mp_status = models.CharField(max_length=20, blank=True, help_text="pending, authorized, paused ou cancelled")
 
     def __str__(self):

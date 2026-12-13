@@ -100,3 +100,5 @@ th{font-size:13px;color:var(--mut);font-weight:600}td.num,th.num{text-align:righ
 .tema-flut{position:fixed;top:12px;right:12px;z-index:10}
 .tema-cab{margin-left:auto;flex:none}
 a[href^="https://wa.me"]{white-space:nowrap}
+.legal{max-width:780px;margin:0 auto;padding-bottom:32px}.legal h1{margin-top:0}.legal h2{font-size:1.15rem;margin:28px 0 8px}.legal li{margin:6px 0}.legal p,.legal li{line-height:1.6}
+.rodape{text-align:center;margin:28px 0 20px}

@@ -1,11 +1,13 @@
 from django.contrib.auth import views as auth
 from django.urls import path, reverse_lazy
 
-from . import subdominio, views_conta, views_painel as p, views_publico, views_webhook
+from . import subdominio, views_conta, views_painel as p, views_legal, views_publico, views_webhook
 
 urlpatterns = [
     path("", views_conta.inicio, name="inicio"),
     path("cadastro/", views_conta.cadastro, name="cadastro"),
+    path("termos/", views_legal.termos, name="termos"),
+    path("privacidade/", views_legal.privacidade, name="privacidade"),
     path("entrar/", views_conta.entrar, name="entrar"),
     path("sair/", views_conta.sair, name="sair"),
     path("senha/", auth.PasswordResetView.as_view(

@@ -1,0 +1,66 @@
+{% extends "agenda/legal/base_legal.html" %}
+{% block titulo %}Política de privacidade{% endblock %}
+{% block texto %}
+<h1>Política de privacidade</h1>
+<p>Esta política explica quais dados o BarberManager guarda, para quê e quais são os seus direitos, de acordo com a
+Lei Geral de Proteção de Dados (Lei 13.709/2018, LGPD).</p>
+
+<h2>1. Quem é responsável pelos dados</h2>
+<ul>
+    <li><b>Dados da conta da barbearia</b> (nome de quem cadastrou, e-mail, nome e telefone da barbearia): o BarberManager é o
+        <b>controlador</b>.</li>
+    <li><b>Dados dos clientes de uma barbearia</b> (nome, telefone, e-mail e horários marcados): a <b>barbearia</b> é a controladora,
+        e o BarberManager é o <b>operador</b>, que só guarda e processa esses dados para a barbearia usar a agenda.
+        Pedidos sobre esses dados devem ser feitos primeiro à barbearia.</li>
+</ul>
+
+<h2>2. Quais dados guardamos</h2>
+<ul>
+    <li><b>Barbearia:</b> nome do responsável, e-mail, senha (guardada de forma criptografada, ninguém consegue lê-la), nome, telefone e
+        horário da barbearia, barbeiros, serviços e preços.</li>
+    <li><b>Clientes:</b> nome, telefone (WhatsApp), e-mail quando informado, e o histórico de horários, serviços e valores.</li>
+    <li><b>Pagamento:</b> o código e a situação da assinatura no Mercado Pago. Dados de cartão e de Pix são tratados só pelo
+        Mercado Pago e nunca passam pelo BarberManager.</li>
+    <li><b>Técnicos:</b> um cookie de sessão para manter o login e um cookie de segurança contra formulários falsos. O tema claro ou
+        escuro fica salvo só no seu aparelho. Não usamos cookies de propaganda nem de rastreamento.</li>
+</ul>
+
+<h2>3. Para que usamos</h2>
+<ul>
+    <li>Fazer a agenda funcionar: mostrar horários livres, registrar e organizar os atendimentos e permitir que a barbearia fale
+        com o cliente pelo WhatsApp.</li>
+    <li>Gerar o relatório de faturamento da barbearia.</li>
+    <li>Cobrar a assinatura, enviar o e-mail de recuperação de senha e avisos sobre a conta.</li>
+    <li>Manter o sistema seguro e cumprir obrigações legais.</li>
+</ul>
+<p>As bases legais são a execução do contrato (o uso do sistema), o legítimo interesse (segurança e funcionamento) e o
+cumprimento de obrigações legais. <b>Não vendemos nem compartilhamos dados para propaganda.</b></p>
+
+<h2>4. Com quem os dados são compartilhados</h2>
+<ul>
+    <li><b>Mercado Pago</b>, para processar o pagamento da assinatura.</li>
+    <li>O serviço de <b>envio de e-mail</b>, só para mandar e-mails do próprio sistema.</li>
+    <li>A empresa de <b>hospedagem</b> onde o sistema roda (Oracle Cloud), que guarda os dados em servidores protegidos.</li>
+    <li>Autoridades, quando a lei obrigar.</li>
+</ul>
+<p>Cada barbearia só vê os dados dos próprios clientes. Uma barbearia nunca vê os dados de outra.</p>
+
+<h2>5. Por quanto tempo</h2>
+<p>Os dados ficam guardados enquanto a conta da barbearia existir. Se a conta for encerrada, os dados são apagados em até 90 dias,
+menos o que a lei mandar guardar por mais tempo. As cópias de segurança são apagadas sozinhas depois de 14 dias.</p>
+
+<h2>6. Segurança</h2>
+<p>O site só funciona com conexão segura (HTTPS), as senhas são criptografadas, o acesso ao painel exige login e o banco de dados
+fica em servidor protegido, com cópia de segurança diária.</p>
+
+<h2>7. Seus direitos</h2>
+<p>Pela LGPD você pode pedir para: saber se temos dados seus, ver esses dados, corrigir o que estiver errado, apagar dados
+desnecessários, levar seus dados para outro serviço e revogar um consentimento. Clientes de uma barbearia podem pedir isso à
+barbearia ou diretamente pelo contato abaixo, e repassaremos à barbearia. Respondemos em até 15 dias.</p>
+
+<h2>8. Menores de idade</h2>
+<p>A conta de barbearia só pode ser criada por maiores de 18 anos. Horários para menores devem ser marcados por um responsável.</p>
+
+<h2>9. Mudanças</h2>
+<p>Esta política pode ser atualizada. A data da última atualização fica no fim da página, e mudanças importantes serão avisadas.</p>
+{% endblock %}

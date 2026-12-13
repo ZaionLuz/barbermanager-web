@@ -1,0 +1,13 @@
+{% extends "agenda/base.html" %}
+{% block corpo %}
+{% include "agenda/_tema.html" with classe="tema-flut" %}
+<main class="wrap legal">
+    <a class="marca" href="/" style="margin:24px 0"><span class="poste"></span>BarberManager</a>
+    <article class="card">
+        {% block texto %}{% endblock %}
+        <p class="peq mut">Última atualização: {{ atualizado }}.
+            Dúvidas: {% if contato %}<a href="mailto:{{ contato }}">{{ contato }}</a>{% else %}pelo contato de suporte do BarberManager{% endif %}.</p>
+    </article>
+    <p class="peq mut"><a href="/termos/">Termos de uso</a> · <a href="/privacidade/">Política de privacidade</a></p>
+</main>
+{% endblock %}

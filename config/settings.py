@@ -8,6 +8,7 @@ Em produção, defina as variáveis de ambiente:
   ALLOWED_HOSTS  domínios do site, separados por vírgula (ex.: barbermanager.duckdns.org)
   MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET, PLANO_VALOR  cobrança pelo Mercado Pago (veja agenda/cobranca.py)
   EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_REMETENTE  envio de e-mail (SMTP)
+  CONTATO_EMAIL  e-mail de contato mostrado nos termos e na política de privacidade
   SITE_DOMINIO   domínio principal; cada barbearia ganha o seu subdomínio
                  (ex.: barbermanager.duckdns.org -> barbearia-do-ze.barbermanager.duckdns.org)
 """
@@ -119,6 +120,9 @@ else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_REMETENTE", "BarberManager <" + (EMAIL_HOST_USER if EMAIL_HOST else "nao-responda@localhost") + ">")
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
+
+# E-mail de contato mostrado nos termos e na política de privacidade
+CONTATO_EMAIL = os.environ.get("CONTATO_EMAIL", "")
 
 LOGIN_URL = "entrar"
 LOGIN_REDIRECT_URL = "painel"
