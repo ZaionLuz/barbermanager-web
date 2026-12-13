@@ -100,3 +100,13 @@ sudo systemctl restart barbermanager
 
 Para testar sem dinheiro de verdade, use primeiro as **credenciais de teste** e os usuários de teste
 do Mercado Pago; depois troque pelas de produção. Nunca mande essas chaves para ninguém nem coloque no GitHub.
+
+## Barbearia de demonstração
+Para mostrar o sistema já com agenda cheia, clientes e faturamento, rode no servidor:
+
+```bash
+cd /opt/barbermanager && sudo -u barbermanager bash -c 'set -a; . /etc/barbermanager.env; set +a; .venv/bin/python manage.py criar_demo --nome "Barbearia do Zé" --email demo@barbermanager.com --senha demo1234'
+```
+
+Ela fica em `https://barbearia-do-ze.SEUNOME.duckdns.org` e o painel abre com o e-mail e a senha acima.
+Rodar de novo apaga a demo e cria outra com as datas atualizadas (bom fazer antes de cada apresentação).
