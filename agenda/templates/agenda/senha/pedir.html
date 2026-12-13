@@ -7,6 +7,7 @@
     <div class="card">
         <h1>Esqueci minha senha</h1>
         <p class="mut">Digite o e-mail da sua conta. Vamos mandar um link para você criar uma senha nova.</p>
+        {% if erro %}<div class="aviso erro" role="alert">{{ erro }}</div>{% endif %}
         <form method="post">{% csrf_token %}
             {% if form.email.errors %}<div class="aviso erro" role="alert">{{ form.email.errors.0 }}</div>{% endif %}
             <label for="id_email">E-mail</label>

@@ -10,10 +10,8 @@ urlpatterns = [
     path("privacidade/", views_legal.privacidade, name="privacidade"),
     path("entrar/", views_conta.entrar, name="entrar"),
     path("sair/", views_conta.sair, name="sair"),
-    path("senha/", auth.PasswordResetView.as_view(
-        template_name="agenda/senha/pedir.html", email_template_name="agenda/senha/email.txt",
-        subject_template_name="agenda/senha/assunto.txt", success_url=reverse_lazy("senha_enviado")),
-        name="senha_pedir"),
+    path("senha/", views_conta.RecuperarSenha.as_view(), name="senha_pedir"),
+    path("saude/", views_conta.saude, name="saude"),
     path("senha/enviado/", auth.PasswordResetDoneView.as_view(template_name="agenda/senha/enviado.html"),
          name="senha_enviado"),
     path("senha/nova/<uidb64>/<token>/", auth.PasswordResetConfirmView.as_view(

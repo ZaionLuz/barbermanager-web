@@ -68,7 +68,7 @@ def cadastrar_barbearia(nome_barbearia, seu_nome, email, senha):
     return barbearia, usuario
 
 
-def salvar_barbearia(barbearia, nome, telefone, abertura, fechamento, abre_domingo):
+def salvar_barbearia(barbearia, nome, telefone, abertura, fechamento, abre_domingo, avisar_email=None):
     if abertura is None or fechamento is None or abertura >= fechamento:
         raise RegraNegocio("O horário de abertura precisa ser antes do fechamento.")
     barbearia.nome = v.texto(nome, 3, 100, "O nome da barbearia")
@@ -76,6 +76,8 @@ def salvar_barbearia(barbearia, nome, telefone, abertura, fechamento, abre_domin
     barbearia.abertura = abertura
     barbearia.fechamento = fechamento
     barbearia.abre_domingo = bool(abre_domingo)
+    if avisar_email is not None:
+        barbearia.avisar_email = bool(avisar_email)
     barbearia.save()
 
 

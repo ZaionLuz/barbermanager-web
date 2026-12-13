@@ -251,7 +251,7 @@ def barbearia_view(request, barbearia):
         p = request.POST
         executar(request, "Dados da barbearia salvos.", lambda: servicos.salvar_barbearia(
             barbearia, p.get("nome"), p.get("telefone"), _hora(p.get("abertura")), _hora(p.get("fechamento")),
-            p.get("abre_domingo") == "on"))
+            p.get("abre_domingo") == "on", p.get("avisar_email") == "on"))
         return redirect("barbearia")
     from .subdominio import link_publico
     link = link_publico(request, barbearia.slug)

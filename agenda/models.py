@@ -20,6 +20,7 @@ class Barbearia(models.Model):
     abertura = models.TimeField(default=time(8, 0))
     fechamento = models.TimeField(default=time(20, 0))
     abre_domingo = models.BooleanField(default=False)
+    avisar_email = models.BooleanField(default=True, help_text="Mandar e-mail a cada agendamento feito pelo link")
 
     # Assinatura (Mercado Pago)
     teste_ate = models.DateField(default=fim_do_teste, help_text="Último dia do teste grátis")

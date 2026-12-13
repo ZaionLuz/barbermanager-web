@@ -16,6 +16,8 @@
             </div>
             <label class="check"><input type="checkbox" name="abre_domingo" {% if barbearia.abre_domingo %}checked{% endif %}> Abre aos domingos</label>
             <p class="peq mut">De segunda a sábado a barbearia sempre abre nesse horário.</p>
+            <label class="check"><input type="checkbox" name="avisar_email" {% if barbearia.avisar_email %}checked{% endif %}>
+                <span>Receber e-mail ({{ request.user.email }}) quando um cliente marcar pelo link</span></label>
             <div class="acoes"><button class="btn" type="submit">Salvar</button></div>
         </form>
     </section>

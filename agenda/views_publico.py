@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 
 from django.shortcuts import get_object_or_404, render
 
-from . import servicos
+from . import avisos, protecao, servicos
 from .models import Barbearia
 from .validacao import RegraNegocio
 from .views_painel import _data, _hora, _id
@@ -17,12 +17,16 @@ def agendar(request, slug):
     if request.method == "POST":
         dia, hora = _data(dados.get("dia")), _hora(dados.get("hora"))
         try:
+            if protecao.bloqueado("agendar", request):
+                raise RegraNegocio(protecao.MENSAGEM)
+            protecao.registrar("agendar", request)
             a = servicos.agendar_online(barbearia, dados.get("nome"), dados.get("telefone"),
                                         _id(dados.get("barbeiro")), _id(dados.get("servico")),
                                         datetime.combine(dia, hora) if dia and hora else None)
         except RegraNegocio as e:
             ctx.update(erro=str(e), nome=dados.get("nome", ""), telefone=dados.get("telefone", ""))
         else:
+            avisos.novo_agendamento(a)
             return render(request, "agenda/publico/confirmado.html", {"barbearia": barbearia, "a": a})
 
     servicos_ativos = list(barbearia.servicos.filter(ativo=True))

@@ -9,10 +9,12 @@ Em produção, defina as variáveis de ambiente:
   MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET, PLANO_VALOR  cobrança pelo Mercado Pago (veja agenda/cobranca.py)
   EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_REMETENTE  envio de e-mail (SMTP)
   CONTATO_EMAIL  e-mail de contato mostrado nos termos e na política de privacidade
+  ADMIN_EMAIL    recebe um e-mail a cada erro no servidor
   SITE_DOMINIO   domínio principal; cada barbearia ganha o seu subdomínio
                  (ex.: barbermanager.duckdns.org -> barbearia-do-ze.barbermanager.duckdns.org)
 """
 import os
+import tempfile
 import sys
 from pathlib import Path
 
@@ -133,3 +135,30 @@ if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+
+# Limite de tentativas (login, cadastro, senha e agendamento online). Cache em arquivo para valer entre os processos do Gunicorn.
+LIMITE_TENTATIVAS = not TESTANDO
+CACHES = {"default": {
+    "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+    "LOCATION": os.environ.get("CACHE_DIR", os.path.join(tempfile.gettempdir(), "barbermanager-cache")),
+}} if not TESTANDO else {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+
+# Erros no servidor viram e-mail para ADMIN_EMAIL (precisa do e-mail configurado).
+ADMINS = [("Admin", e.strip()) for e in os.environ.get("ADMIN_EMAIL", "").split(",") if e.strip()]
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {"class": "logging.StreamHandler"},
+        "mail_admins": {"class": "django.utils.log.AdminEmailHandler", "level": "ERROR",
+                        "filters": ["require_debug_false"]},
+    },
+    "filters": {"require_debug_false": {"()": "django.utils.log.RequireDebugFalse"}},
+    "root": {"handlers": ["console"], "level": "INFO"},
+    "loggers": {
+        "django.request": {"handlers": ["console", "mail_admins"], "level": "ERROR", "propagate": False},
+        "agenda": {"handlers": ["console", "mail_admins"], "level": "INFO", "propagate": False},
+    },
+}
