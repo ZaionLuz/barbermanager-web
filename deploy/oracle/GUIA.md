@@ -144,3 +144,49 @@ cd /opt/barbermanager && sudo -u barbermanager bash -c 'set -a; . /etc/barberman
 
 Depois é só entrar pela tela de login normal: esse usuário vai direto para a gestão.
 Ninguém mais consegue abrir essa página.
+
+## Backup fora do servidor (Object Storage da Oracle, grátis até 20 GB)
+Todo dia às 03:30 o servidor faz o backup do banco e guarda 14 dias em `/var/backups/barbermanager`.
+Para ter também uma cópia **fora da VM** (se a máquina der problema, os dados continuam salvos):
+
+1. No painel da Oracle, vá em **Storage → Buckets → Create Bucket**, com o nome `barbermanager-backups`.
+2. Anote o **Namespace** (aparece na página do bucket) e a **região** (ex.: `sa-saopaulo-1`).
+3. Clique no seu usuário (canto de cima) → **Customer Secret Keys → Generate Secret Key**.
+   Copie a **chave secreta** na hora (ela só aparece uma vez) e o **Access Key** da lista.
+4. No servidor, crie o arquivo de configuração:
+
+```bash
+sudo nano /etc/barbermanager-backup.env
+```
+
+```
+OCI_S3_ENDPOINT=https://NAMESPACE.compat.objectstorage.REGIAO.oraclecloud.com
+OCI_S3_REGIAO=REGIAO
+OCI_S3_CHAVE=access-key
+OCI_S3_SEGREDO=chave-secreta
+OCI_BUCKET=barbermanager-backups
+```
+
+```bash
+sudo chmod 600 /etc/barbermanager-backup.env && sudo barbermanager-backup
+```
+
+Se aparecer "Cópia enviada para o bucket", está funcionando. Lá ficam os últimos 60 dias.
+Para restaurar um backup baixado do bucket:
+`sudo -u postgres pg_restore -c -d barbermanager ARQUIVO.dump` e depois `sudo systemctl restart barbermanager`.
+
+## Saber quando o site cai ou dá erro
+- **Site fora do ar:** crie uma conta grátis em https://uptimerobot.com, clique em **New monitor**, tipo **HTTP(s)**,
+  endereço `https://SEUNOME.duckdns.org/saude/`, a cada 5 minutos. Ele te avisa por e-mail se o site ou o banco caírem.
+- **Erros no site:** com o e-mail configurado, acrescente no `/etc/barbermanager.env` a linha
+  `ADMIN_EMAIL=seu-email@gmail.com` e reinicie (`sudo systemctl restart barbermanager`).
+  A cada erro você recebe um e-mail com os detalhes.
+
+## Proteções que já vêm ligadas
+- Login: depois de 10 senhas erradas seguidas, o mesmo IP espera 15 minutos.
+- Cadastro: até 5 contas novas por hora por IP. Recuperar senha: até 5 pedidos por hora por IP.
+- Página de agendamento: até 10 tentativas por hora por IP (e cada telefone só pode ter 3 horários futuros).
+
+## Aviso de agendamento novo
+Quando um cliente marca pelo link, a barbearia recebe um e-mail com o nome, o horário, o serviço e o WhatsApp do cliente
+(precisa do e-mail configurado). Cada barbearia pode desligar isso na tela **Barbearia** do painel.

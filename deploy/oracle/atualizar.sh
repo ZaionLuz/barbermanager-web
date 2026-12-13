@@ -24,5 +24,7 @@ echo "==> Atualizando dependências, arquivos e banco"
 chown -R barbermanager:barbermanager "$APP"
 sudo -u barbermanager bash -c "set -a; . $ENV_APP; set +a; cd $APP; .venv/bin/python manage.py collectstatic --no-input -v0 && .venv/bin/python manage.py migrate --no-input -v0"
 
+command -v rclone >/dev/null || apt-get install -y -qq rclone >/dev/null
+install -m 755 "$APP/deploy/oracle/backup.sh" /usr/local/bin/barbermanager-backup
 systemctl restart barbermanager
 echo "Atualizado."

@@ -51,7 +51,7 @@ chmod 644 /etc/cron.d/duckdns
 passo "Instalando Python, PostgreSQL e Caddy"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq python3 python3-venv python3-pip postgresql curl iptables-persistent debian-keyring debian-archive-keyring apt-transport-https gnupg >/dev/null
+apt-get install -y -qq python3 python3-venv python3-pip postgresql rclone curl iptables-persistent debian-keyring debian-archive-keyring apt-transport-https gnupg >/dev/null
 if ! command -v caddy >/dev/null; then
     curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
     curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
@@ -170,13 +170,11 @@ systemctl enable caddy >/dev/null
 systemctl reload caddy 2>/dev/null || systemctl restart caddy
 
 # ------------------------------------------------------------------ Backup diário
-passo "Agendando backup diário do banco (guarda os últimos 14 dias)"
-mkdir -p /var/backups/barbermanager
-chown postgres:postgres /var/backups/barbermanager
-chmod 700 /var/backups/barbermanager
+passo "Agendando backup diário do banco (14 dias no servidor; cópia fora se configurada)"
+install -m 755 "$APP/deploy/oracle/backup.sh" /usr/local/bin/barbermanager-backup
 cat > /etc/cron.d/barbermanager-backup <<'CRON'
-# Backup do banco todo dia às 03:30, guardando 14 dias
-30 3 * * * postgres pg_dump -Fc barbermanager > /var/backups/barbermanager/barbermanager-$(date +\%F).dump && find /var/backups/barbermanager -name '*.dump' -mtime +14 -delete
+# Backup do banco todo dia às 03:30 (veja /usr/local/bin/barbermanager-backup)
+30 3 * * * root /usr/local/bin/barbermanager-backup >> /var/log/barbermanager-backup.log 2>&1
 CRON
 chmod 644 /etc/cron.d/barbermanager-backup
 
