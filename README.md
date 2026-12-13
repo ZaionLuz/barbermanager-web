@@ -1,21 +1,63 @@
-# BarberManager Web
+# BarberManager
 
-Agenda online para barbearias. Cada barbearia cria sua conta, cadastra barbeiros e serviços e ganha um
-**link de agendamento** para mandar aos clientes, que marcam horário pelo celular, sem instalar nada.
+[![Testes](https://github.com/ZaionLuz/barbermanager-web/actions/workflows/testes.yml/badge.svg)](https://github.com/ZaionLuz/barbermanager-web/actions/workflows/testes.yml)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-5.1-092E20?logo=django&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 
-Feito em **Python com Django**, banco **PostgreSQL** em produção e **SQLite** para testar no computador.
+**Agenda online para barbearias, no modelo SaaS.** Cada barbearia cria a conta, cadastra barbeiros e serviços
+e ganha um endereço próprio (`nome-da-barbearia.barbermanager...`) onde os clientes marcam horário pelo celular,
+sem instalar nada e sem criar conta.
+
+<p align="center">
+  <img src="docs/img/agendando.gif" width="300" alt="Cliente marcando um horário pelo celular">
+</p>
+
+## Telas
+
+| Agenda do dia | Relatório de faturamento |
+| --- | --- |
+| ![Agenda do dia no painel](docs/img/agenda.png) | ![Relatório de faturamento no tema escuro](docs/img/relatorio.png) |
+
+![Página da barbearia no celular: escolher serviço, preencher dados e horário confirmado](docs/img/celular.png)
+
+| Página inicial | Assinatura |
+| --- | --- |
+| ![Página inicial](docs/img/inicio.png) | ![Tela de assinatura](docs/img/assinatura.png) |
+
+## Destaques
+
+- **Multi-barbearia (multi-tenant):** todas usam o mesmo sistema e cada uma só enxerga os próprios dados.
+- **Subdomínio por barbearia**, com HTTPS emitido sozinho na primeira visita (Caddy com *on-demand TLS*).
+- **Sem horário duplicado:** a gravação trava o barbeiro no banco (`select_for_update`), então dois clientes
+  marcando ao mesmo tempo nunca pegam o mesmo horário.
+- **Cobrança recorrente pelo Mercado Pago:** 14 dias grátis, assinatura mensal por Pix ou cartão e liberação
+  automática pelo webhook, com verificação da assinatura (HMAC) de cada aviso.
+- **Recuperação de senha por e-mail**, tema claro e escuro e layout pensado para o celular.
+- **Testes automatizados** rodando no GitHub Actions em SQLite e PostgreSQL a cada push.
+- **Deploy grátis** na Oracle Cloud com um script só: PostgreSQL, Gunicorn, HTTPS, DuckDNS e backup diário.
+
+## Como funciona
+
+```mermaid
+flowchart LR
+    C[Cliente no celular] -->|nome-da-barbearia.dominio| K[Caddy HTTPS]
+    B[Barbeiro no painel] -->|dominio/painel| K
+    K --> G[Gunicorn + Django]
+    G --> P[(PostgreSQL)]
+    MP[Mercado Pago] -->|webhook| G
+    G -->|cria assinatura| MP
+```
 
 ## O que tem
 
-| Para o barbeiro (painel, com login) | Para o cliente (link público `/b/nome-da-barbearia/`) |
+| Para o barbeiro (painel, com login) | Para o cliente (página da barbearia) |
 | --- | --- |
 | Agenda do dia com concluir, cancelar e WhatsApp do cliente | Escolhe serviço, barbeiro, dia e horário |
 | Clientes com histórico e total gasto | Só aparecem horários livres de verdade |
 | Barbeiros (ativar e inativar) e serviços (preço e duração) | Informa nome e WhatsApp e pronto |
 | Relatório de faturamento por período, barbeiro e serviço | Página de confirmação |
-| Horário de funcionamento e link para divulgar | |
-
-Tema claro e escuro (segue o do aparelho e pode ser trocado no botão de sol/lua). Cada barbearia só enxerga os próprios dados.
+| Horário de funcionamento, link para divulgar e assinatura | |
 
 ## Regras de negócio
 
@@ -37,7 +79,13 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Abra http://localhost:8000, crie uma conta e pronto.
+Abra http://localhost:8000, crie uma conta e pronto. Para ver o sistema já cheio de dados:
+
+```bash
+python manage.py criar_demo --nome "Barbearia do Zé"
+```
+
+Entre com `demo@barbermanager.com` e a senha `demo1234`.
 
 Testes:
 
@@ -81,7 +129,12 @@ agenda/
 ├── views_conta.py      início, cadastro, login
 ├── views_painel.py     telas do painel
 ├── views_publico.py    página de agendamento do cliente
+├── subdominio.py       subdomínio por barbearia
+├── cobranca.py         assinatura mensal pelo Mercado Pago
+├── views_webhook.py    avisos do Mercado Pago
+├── management/         comando criar_demo
 ├── templates/          telas
 ├── static/css/app.css  visual e temas
 └── tests/              testes automatizados
+deploy/oracle/          instalação no servidor (script e guia)
 ```
