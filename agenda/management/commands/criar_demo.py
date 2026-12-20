@@ -35,12 +35,17 @@ class Command(BaseCommand):
         parser.add_argument("--nome", default="Barbearia Demonstração")
         parser.add_argument("--email", default="demo@barbermanager.com")
         parser.add_argument("--senha", default="demo1234")
+        parser.add_argument("--se-nao-existir", action="store_true",
+                            help="Não faz nada se o e-mail já tem conta (para rodar a cada deploy sem apagar a demo).")
         parser.add_argument("--dono", default="Zé Barbeiro", help="Nome do dono (vira o primeiro barbeiro)")
 
     @transaction.atomic
     def handle(self, *args, **o):
         email = o["email"].strip().lower()
         antigo = User.objects.filter(username=email).first()
+        if antigo and o["se_nao_existir"]:
+            self.stdout.write("Demo já existe; nada a fazer.")
+            return
         if antigo:
             b = antigo.perfil.barbearia
             b.agendamentos.all().delete()

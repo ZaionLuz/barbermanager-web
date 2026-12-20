@@ -97,7 +97,9 @@ python manage.py test
 
 **Recomendado (grátis e sem prazo):** Oracle Cloud + DuckDNS. Passo a passo em [`deploy/oracle/GUIA.md`](deploy/oracle/GUIA.md).
 
-**Alternativa:** Tudo no **Render** (render.com): o site e o banco PostgreSQL.
+**Sem cartão (demo e piloto):** Render grátis, passo a passo em [`deploy/render/GUIA.md`](deploy/render/GUIA.md).
+
+**Outra opção:** Tudo no **Render** (render.com): o site e o banco PostgreSQL.
 
 1. Crie uma conta no Render entrando com o GitHub.
 2. Clique em **New → Blueprint** e escolha este repositório. O Render lê o `render.yaml`,

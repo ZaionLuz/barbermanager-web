@@ -8,7 +8,7 @@ services:
     region: virginia
     buildCommand: ./build.sh
     startCommand: gunicorn config.wsgi:application
-    healthCheckPath: /
+    healthCheckPath: /saude/
     envVars:
       - key: PYTHON_VERSION
         value: 3.13.1
@@ -16,6 +16,17 @@ services:
         value: "0"
       - key: SECRET_KEY
         generateValue: true
+      # Preenchidos por você no painel do Render (não ficam no GitHub).
+      - key: GESTAO_EMAIL
+        sync: false
+      - key: GESTAO_SENHA
+        sync: false
+      - key: DEMO_EMAIL
+        sync: false
+      - key: DEMO_SENHA
+        sync: false
+      - key: DEMO_NOME
+        value: Barbearia do Zé
       - key: DATABASE_URL
         fromDatabase:
           name: barbermanager-db
