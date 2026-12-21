@@ -1,5 +1,5 @@
 # Configuração para o Render (render.com): New > Blueprint > escolha este repositório.
-# Cria o site e o banco PostgreSQL e já liga um no outro.
+# Cria o site. O banco PostgreSQL fica fora do Render (Supabase), porque o Render só permite 1 banco grátis por conta.
 services:
   - type: web
     name: barbermanager
@@ -27,13 +27,6 @@ services:
         sync: false
       - key: DEMO_NOME
         value: Barbearia do Zé
+      # Endereço do banco PostgreSQL (Supabase, "Session pooler"). Veja deploy/render/GUIA.md.
       - key: DATABASE_URL
-        fromDatabase:
-          name: barbermanager-db
-          property: connectionString
-
-databases:
-  - name: barbermanager-db
-    databaseName: barbermanager
-    plan: free
-    region: virginia
+        sync: false
