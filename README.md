@@ -9,6 +9,13 @@
 e ganha um endereço próprio (`nome-da-barbearia.barbermanager...`) onde os clientes marcam horário pelo celular,
 sem instalar nada e sem criar conta.
 
+**▶ No ar:** [barbermanager-yk8b.onrender.com](https://barbermanager-yk8b.onrender.com/)
+
+- **Como cliente** (sem conta): [marcar um horário na Barbearia do Zé](https://barbermanager-yk8b.onrender.com/b/barbearia-do-ze/).
+- **Como dono da barbearia**: [entrar no painel](https://barbermanager-yk8b.onrender.com/entrar/) com o e-mail `barber@gmail.com` e a senha `barber123`.
+
+O servidor é gratuito e "dorme" sem visitas: o primeiro acesso pode levar cerca de um minuto.
+
 <p align="center">
   <img src="docs/img/agendando.gif" width="300" alt="Cliente marcando um horário pelo celular">
 </p>
