@@ -1,0 +1,29 @@
+name: Manter banco ativo
+
+# O plano grátis do Supabase pausa o projeto depois de uma semana com pouco uso.
+# Abrir a demo algumas vezes por dia gera consultas reais no banco. Se o site ou o banco
+# cair, esta tarefa falha e o GitHub avisa por e-mail.
+
+on:
+  schedule:
+    - cron: "23 9,15,21 * * *" # 06:23, 12:23 e 18:23 em Brasília
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/manter-banco-ativo.yml"]
+
+permissions: {}
+
+jobs:
+  visitar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Confere o banco e abre a página de agendamento
+        run: |
+          for pagina in /saude/ /b/barbearia-do-ze/; do
+            curl --fail --silent --show-error --output /dev/null \
+              --max-time 120 --retry 4 --retry-delay 30 --retry-all-errors \
+              --write-out "$pagina: HTTP %{http_code} em %{time_total}s\n" \
+              "https://barbermanager-yk8b.onrender.com$pagina"
+          done
