@@ -1,5 +1,16 @@
 {% extends "agenda/base.html" %}
 {% block titulo %}Entrar{% endblock %}
+{% block meta %}
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="BarberManager · agenda para barbearias">
+    <meta property="og:description" content="Agenda online para barbearias: cada barbearia tem seu endereço e os clientes marcam pelo celular.">
+    <meta property="og:url" content="https://barbermanager-yk8b.onrender.com/entrar/">
+    <meta property="og:image" content="https://zaionluz.github.io/Portifolio/assets/og/barbermanager.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Capturas de tela do BarberManager · agenda para barbearias">
+    <meta name="twitter:card" content="summary_large_image">
+{% endblock %}
 {% block corpo %}
 {% include "agenda/_tema.html" with classe="tema-flut" %}
 <main class="entrada">
